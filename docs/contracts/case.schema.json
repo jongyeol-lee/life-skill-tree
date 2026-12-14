@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "synthetic",
+        "approved"
+      ]
+    },
+    "family": {
+      "type": "string"
+    },
+    "split": {
+      "type": "string",
+      "enum": [
+        "dev",
+        "holdout"
+      ]
+    },
+    "reviewed": {
+      "type": "boolean"
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "excerpt": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "budget_min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "buffer_pct": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "access": {
+          "type": "string",
+          "enum": [
+            "allowed",
+            "unknown",
+            "blocked"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "excerpt",
+        "target",
+        "budget_min",
+        "buffer_pct",
+        "access"
+      ]
+    },
+    "gold": {
+      "type": "object",
+      "properties": {
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "skill": {
+                "type": "string"
+              },
+              "actor": {
+                "type": "string",
+                "enum": [
+                  "self",
+                  "team",
+                  "other",
+                  "unknown"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "mention",
+                  "study",
+                  "practice",
+                  "apply",
+                  "solve",
+                  "verify",
+                  "improve",
+                  "planned",
+                  "negated",
+                  "conflict"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "skill",
+              "actor",
+              "kind",
+              "quote"
+            ]
+          }
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "hold",
+            "propose"
+          ]
+        },
+        "required_anchor": {
+          "type": "string"
+        },
+        "proof_example": {
+          "type": "string"
+        },
+        "hold_condition": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "claims",
+        "decision",
+        "required_anchor",
+        "proof_example",
+        "hold_condition"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "origin",
+    "family",
+    "split",
+    "reviewed",
+    "input",
+    "gold"
+  ]
+}

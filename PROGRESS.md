@@ -1,0 +1,28 @@
+# Part 2 개발 일지
+
+## 2026-12-14 · 환경과 계약
+- 지정 루트는 비어 있었고 상위 저장소가 없었다. git init -b main 실행.
+- 기본 셸에 py가 없어 사용자 계정 py -0p로 3.12를 확인했다. py -3.12 -m venv .venv, 가상환경 pip install, pip freeze 및 pip check 성공. import 확인.
+- Downloads의 LifeSkillTree_Part1_Design.zip을 확인했다. 이름에 (1)이 없어 동일본 여부는 미확인이다. v0.1.0 계약, 사례 스키마, dev 6건을 선별 복사했다.
+- 상용 키 미설정. 외부 호출 및 자동 전환 금지. 우선 Mock 구현과 검증으로 진행했다.
+
+## 2026-12-14 · 구현과 측정
+- 원본 계약을 JSON Schema와 Pydantic으로 검사한다. 사용자·프로젝트·버전별 근거와 확인 상태, 활동 추천, 정수 시간 계산, 선택과 결과 중복 검사를 구현했다.
+- .venv의 python -m backend.cli, --smoke, --interactive를 실행했다. FastAPI 사례에서 여유 적용 후 75/150분과 재호출 0회를 확인했다. 주차 앱에서는 팀 AWS와 확인한 개인 CSS를 분리했다.
+- python -m pytest backend/tests -q -p no:cacheprovider 실행. 44 → 60건 통과. 추가 검사 74건 중 행동 과장과 과거 부정 표현 2건 실패. 인용 안의 행동과 명사, 부정 단서를 검사하도록 수정해 74건 통과했다.
+- python -m eval.run_evaluation 실행. dev 6건 중 C05 접근 차단, 5건에서 Mock 25회. EA와 EB는 동일 출력에 대해 기술 8개를 회수했다. 각 추천 조건에서 8안 중 시간 충족 3안. C06은 실행 가능한 안이 없었다. 사람 품질 평가는 미실시다.
+- 메모리 SQLite DDL 및 외래 키 검사, 계약·사례 파일 7개의 ZIP 원본 바이트 대조, pip check와 import가 통과했다. 환경·AI·결과·인수 문서는 docs/reports에 있다.
+
+## 초기 작업 종료 시점 · 아래 후속 기록에서 갱신
+- 상용 키와 과금·외부 전송 승인이 없다. Ollama에 원래 후보 qwen3:4b가 없고 설치된 다른 태그 선택은 승인 대기다. 실제 추론 0회, 외부 전송 0회. 공급자 연결과 사람 검수 전까지 CONDITIONAL COMPLETE다.
+- 사용자 셸과 Git 메타데이터의 소유자가 달라 git -c safe.directory=C:/Projects/life-skill-tree status --short --branch 와 diff --stat를 사용했다. main 최초 커밋 전이며 변경은 미추적 파일이다.
+- 자동 승인 검토가 AGENTS.md의 사전 확인 요건으로 .gitignore와 .env.example 생성 요청을 차단했다. 승인 전 일괄 스테이징 금지. .venv와 캐시가 미추적 상태다. 승인 시 키·원문·로그·DB·평가 원시 응답·대용량 파일 제외 후 git check-ignore 검증이 필요하다. 실제 .env 파일은 만들지 않았다.
+## 2026-12-14 · 승인 후 실모델 검증
+
+- 기준 ZIP은 사용자가 재지정한 기존 Downloads 경로다. 계약과 dev 등 7개 사본이 바이트 단위로 일치했다. 주요 6개 문서 길이는 이전 기록과 같고 전체 문서 9개의 현재 지문을 남겼다. 별도 과거 문서 사본은 없다.
+- .gitignore, 빈 키의 .env.example을 생성했다. git check-ignore로 가상환경, 환경변수, 로그, DB, 개인 자료, 키, 캐시와 실제 eval/runs 결과 제외를 확인했다. 실제 .env와 전역 설정은 변경하지 않았다.
+- ollama list, show qwen3.5:4b, ps와 nvidia-smi 확인. 최초 추출 공백 변형 → 프롬프트만으로 재실패 → Ollama 전송 스키마에서 문장 후보 제한 후 원문 대조 통과. 합성 확인 후 실제 추천과 시뮬레이터 연결 성공.
+- python -m eval.run_evaluation --local qwen3.5:4b --save 절차를 part2.2~2.4에서 수행했다. dev 6건 중 접근 불명 1건을 제외해 각 25회, 연결 확인 6회를 포함한 전체 로컬 추론 81회다. 클라우드 호출·추가 모델 설치 없음. 최종 p95 5.798초, 구조화 20/20, EB F1 0.9333, 개인 회수 4/4다. 미검수 dev 진단으로 한정한다.
+- 언어 분류, 인용 제약, 오탐, 가정한 코드 경로, 실패 분모를 보완했다. 마지막 필터는 같은 모델 응답을 재사용해 검증했다. 주차 앱을 별도 재실행해 팀 AWS와 개인 CSS 분리, r2 확인 후 38분 활동과 추가 호출 0회를 확인했다. 미해결 사항은 생략 주체와 가정한 테스트 조건이다.
+- python -m pytest backend/tests -q -p no:cacheprovider 전체 87건 통과. Mock 평가 25회 요청 오류 0건. Node와 npm은 다른 프로젝트에만 별도 설치되어 있어 독립 도구 준비가 필요하다. Part 3 서버와 화면 개발 착수 가능.
+- 최초 로컬 Git 커밋 메시지 계획은 feat: implement Life Skill Tree PoC and validate local Qwen inference다. 결과 확인은 git rev-list --max-parents=0 HEAD와 git status --short --branch를 쓴다. 원격 생성·push 없음. 상세 내용은 docs/reports 4개 문서에 있다.

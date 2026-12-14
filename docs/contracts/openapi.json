@@ -1,0 +1,3304 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Life Skill Tree • 설계안",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ]
+          },
+          "ai_ready": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "ai_ready"
+        ],
+        "additionalProperties": false
+      },
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "target_role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "alias",
+          "target_role"
+        ],
+        "additionalProperties": false
+      },
+      "ProjectInput": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "excerpt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "unknown",
+              "blocked"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "role",
+          "excerpt",
+          "access"
+        ],
+        "additionalProperties": false
+      },
+      "Project": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "excerpt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "unknown",
+              "blocked"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "title",
+          "role",
+          "excerpt",
+          "access"
+        ],
+        "additionalProperties": false
+      },
+      "Projects": {
+        "type": "object",
+        "properties": {
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Project"
+            }
+          }
+        },
+        "required": [
+          "projects"
+        ],
+        "additionalProperties": false
+      },
+      "Claim": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "Language",
+              "Frontend",
+              "Backend",
+              "AI_ML",
+              "Database",
+              "DevOps",
+              "Engineering",
+              "Other"
+            ]
+          },
+          "actor": {
+            "type": "string",
+            "enum": [
+              "self",
+              "team",
+              "other",
+              "unknown"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mention",
+              "study",
+              "practice",
+              "apply",
+              "solve",
+              "verify",
+              "improve",
+              "planned",
+              "negated",
+              "conflict"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "skill",
+          "category",
+          "actor",
+          "kind",
+          "action",
+          "quote",
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "Extraction": {
+        "type": "object",
+        "properties": {
+          "claims": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "claims"
+        ],
+        "additionalProperties": false
+      },
+      "Analyze": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "gemini",
+              "local",
+              "manual"
+            ]
+          },
+          "consent": {
+            "type": "boolean"
+          },
+          "manual": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "revision",
+          "provider",
+          "consent",
+          "manual"
+        ],
+        "additionalProperties": false
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999
+          },
+          "claim": {
+            "$ref": "#/components/schemas/Claim"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "confirm",
+              "reject"
+            ]
+          }
+        },
+        "required": [
+          "revision",
+          "claim",
+          "decision"
+        ],
+        "additionalProperties": false
+      },
+      "Record": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999
+          },
+          "claim": {
+            "$ref": "#/components/schemas/Claim"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "rejected"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "model",
+              "manual",
+              "result"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "revision",
+          "claim",
+          "status",
+          "source",
+          "evidence_ids"
+        ],
+        "additionalProperties": false
+      },
+      "Records": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            }
+          }
+        },
+        "required": [
+          "records"
+        ],
+        "additionalProperties": false
+      },
+      "TreeNode": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "project",
+              "confirmed",
+              "pending",
+              "goal",
+              "planned",
+              "recorded"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "Edge": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "uses",
+              "targets",
+              "requires",
+              "documents"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "relation"
+        ],
+        "additionalProperties": false
+      },
+      "Tree": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TreeNode"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Edge"
+            }
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "additionalProperties": false
+      },
+      "GoalInput": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "budget_min": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10080
+          },
+          "buffer_pct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "project_id",
+          "target",
+          "budget_min",
+          "buffer_pct"
+        ],
+        "additionalProperties": false
+      },
+      "Goal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "budget_min": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10080
+          },
+          "buffer_pct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "target",
+          "budget_min",
+          "buffer_pct"
+        ],
+        "additionalProperties": false
+      },
+      "Generate": {
+        "type": "object",
+        "properties": {
+          "goal_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "gemini",
+              "local",
+              "manual"
+            ]
+          },
+          "consent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "goal_id",
+          "provider",
+          "consent"
+        ],
+        "additionalProperties": false
+      },
+      "Activity": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "base_min": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10080
+          },
+          "cost": {
+            "type": "string",
+            "enum": [
+              "free",
+              "paid",
+              "unknown"
+            ]
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "minItems": 0,
+            "maxItems": 4
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "test": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "proofs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "risk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "minItems": 1,
+            "maxItems": 6
+          }
+        },
+        "required": [
+          "title",
+          "base_min",
+          "cost",
+          "requirements",
+          "steps",
+          "test",
+          "proofs",
+          "risk",
+          "reason",
+          "record_ids"
+        ],
+        "additionalProperties": false
+      },
+      "Proposal": {
+        "type": "object",
+        "properties": {
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Activity"
+            },
+            "minItems": 0,
+            "maxItems": 3
+          },
+          "hold_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "activities",
+          "hold_reason"
+        ],
+        "additionalProperties": false
+      },
+      "Plan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "goal_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "activity": {
+            "$ref": "#/components/schemas/Activity"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "active",
+              "submitted",
+              "recorded",
+              "stale"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "goal_id",
+          "activity",
+          "version",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Plans": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Goal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Plan"
+            },
+            "minItems": 0,
+            "maxItems": 3
+          },
+          "hold_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "goal",
+          "plans",
+          "hold_reason"
+        ],
+        "additionalProperties": false
+      },
+      "Check": {
+        "type": "object",
+        "properties": {
+          "plan_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999
+          },
+          "requirements_met": {
+            "type": "boolean"
+          },
+          "cost_ok": {
+            "type": "boolean"
+          },
+          "duplicate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plan_id",
+          "version",
+          "requirements_met",
+          "cost_ok",
+          "duplicate"
+        ],
+        "additionalProperties": false
+      },
+      "Compare": {
+        "type": "object",
+        "properties": {
+          "goal_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "budget_min": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10080
+          },
+          "buffer_pct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "minItems": 0,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "goal_id",
+          "budget_min",
+          "buffer_pct",
+          "checks"
+        ],
+        "additionalProperties": false
+      },
+      "Option": {
+        "type": "object",
+        "properties": {
+          "plan_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "total_min": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 15120
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "access",
+                "time",
+                "cost",
+                "prerequisite",
+                "duplicate",
+                "stale",
+                "unconfirmed"
+              ]
+            }
+          }
+        },
+        "required": [
+          "plan_id",
+          "total_min",
+          "reasons"
+        ],
+        "additionalProperties": false
+      },
+      "Comparison": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            }
+          },
+          "recommended_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snapshot": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "options",
+          "recommended_id",
+          "snapshot"
+        ],
+        "additionalProperties": false
+      },
+      "Select": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999
+          },
+          "snapshot": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "version",
+          "snapshot"
+        ],
+        "additionalProperties": false
+      },
+      "Proof": {
+        "type": "object",
+        "properties": {
+          "criterion_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "artifact": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "expected": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "observed": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "passed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "criterion_index",
+          "artifact",
+          "command",
+          "expected",
+          "observed",
+          "passed"
+        ],
+        "additionalProperties": false
+      },
+      "Submit": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "actual_min": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10080
+          },
+          "proofs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Proof"
+            },
+            "minItems": 0,
+            "maxItems": 4
+          },
+          "self_checked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "summary",
+          "actual_min",
+          "proofs",
+          "self_checked"
+        ],
+        "additionalProperties": false
+      },
+      "Receipt": {
+        "type": "object",
+        "properties": {
+          "result_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "recorded"
+            ]
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "new_record_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999
+          }
+        },
+        "required": [
+          "result_id",
+          "status",
+          "missing",
+          "new_record_id",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "request_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "lst_sid"
+      }
+    }
+  },
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "상태 확인",
+        "description": "DB 연결과 설정만 확인, 모델 호출 없음",
+        "responses": {
+          "200": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "example": {
+                  "status": "ok",
+                  "ai_ready": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/session": {
+      "post": {
+        "summary": "프로필로 익명 세션 발급",
+        "description": "User 생성, 기존 세션 보호",
+        "responses": {
+          "201": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                },
+                "example": {
+                  "alias": "새봄",
+                  "target_role": "백엔드 개발자"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "요청 출처 또는 전송 동의를 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STALE_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "STALE_VERSION",
+                  "message": "최신 기록으로 다시 비교하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "TOO_LARGE",
+                  "message": "입력을 줄여 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_INPUT",
+                  "message": "입력 항목을 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Profile"
+              },
+              "example": {
+                "alias": "새봄",
+                "target_role": "백엔드 개발자"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "내 데이터 전체 삭제",
+        "description": "User 연쇄 삭제 및 쿠키 만료",
+        "responses": {
+          "204": {
+            "description": "성공"
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SESSION_EXPIRED",
+                  "message": "다시 시작해 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "요청 출처 또는 전송 동의를 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "summary": "프로필 조회",
+        "description": "User",
+        "responses": {
+          "200": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                },
+                "example": {
+                  "alias": "새봄",
+                  "target_role": "백엔드 개발자"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SESSION_EXPIRED",
+                  "message": "다시 시작해 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projects": {
+      "post": {
+        "summary": "발췌 등록",
+        "description": "Project, 권한 차단 시 본문 저장 거절",
+        "responses": {
+          "201": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                },
+                "example": {
+                  "id": "p1",
+                  "revision": 1,
+                  "title": "독서 기록 API",
+                  "role": "개인 개발",
+                  "excerpt": "저는 FastAPI로 독서 기록 조회 API를 만들었습니다.",
+                  "access": "allowed"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SESSION_EXPIRED",
+                  "message": "다시 시작해 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "요청 출처 또는 전송 동의를 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "TOO_LARGE",
+                  "message": "입력을 줄여 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_INPUT",
+                  "message": "입력 항목을 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectInput"
+              },
+              "example": {
+                "title": "독서 기록 API",
+                "role": "개인 개발",
+                "excerpt": "저는 FastAPI로 독서 기록 조회 API를 만들었습니다.",
+                "access": "allowed"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "내 프로젝트 목록",
+        "description": "Project",
+        "responses": {
+          "200": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Projects"
+                },
+                "example": {
+                  "projects": [
+                    {
+                      "id": "p1",
+                      "revision": 1,
+                      "title": "독서 기록 API",
+                      "role": "개인 개발",
+                      "excerpt": "저는 FastAPI로 독서 기록 조회 API를 만들었습니다.",
+                      "access": "allowed"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SESSION_EXPIRED",
+                  "message": "다시 시작해 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projects/{id}/analysis": {
+      "post": {
+        "summary": "후보 추출 또는 수동 추가",
+        "description": "Project, 추출기, Experience, Evidence",
+        "responses": {
+          "201": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Records"
+                },
+                "example": {
+                  "records": [
+                    {
+                      "id": "r1",
+                      "project_id": "p1",
+                      "revision": 1,
+                      "claim": {
+                        "skill": "FastAPI",
+                        "category": "Backend",
+                        "actor": "self",
+                        "kind": "apply",
+                        "action": "독서 기록 조회 API 구현",
+                        "quote": "저는 FastAPI로 독서 기록 조회 API를 만들었습니다.",
+                        "question": null
+                      },
+                      "status": "pending",
+                      "source": "model",
+                      "evidence_ids": [
+                        "e1"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SESSION_EXPIRED",
+                  "message": "다시 시작해 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "요청 출처 또는 전송 동의를 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "기록을 찾을 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STALE_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "STALE_VERSION",
+                  "message": "최신 기록으로 다시 비교하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "TOO_LARGE",
+                  "message": "입력을 줄여 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_INPUT",
+                  "message": "입력 항목을 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "INVALID_MODEL_OUTPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_MODEL_OUTPUT",
+                  "message": "모델 결과를 확인할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "TIMEOUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "TIMEOUT",
+                  "message": "처리 시간이 초과되었습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "example": "p1"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Analyze"
+              },
+              "example": {
+                "revision": 1,
+                "provider": "openai",
+                "consent": true,
+                "manual": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/records/{id}": {
+      "patch": {
+        "summary": "근거 수정 및 확인",
+        "description": "Experience와 인용 검증, 연결 계획 무효화",
+        "responses": {
+          "200": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                },
+                "example": {
+                  "id": "r1",
+                  "project_id": "p1",
+                  "revision": 2,
+                  "claim": {
+                    "skill": "FastAPI",
+                    "category": "Backend",
+                    "actor": "self",
+                    "kind": "apply",
+                    "action": "독서 기록 조회 API 구현",
+                    "quote": "저는 FastAPI로 독서 기록 조회 API를 만들었습니다.",
+                    "question": null
+                  },
+                  "status": "confirmed",
+                  "source": "model",
+                  "evidence_ids": [
+                    "e1"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SESSION_EXPIRED",
+                  "message": "다시 시작해 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "요청 출처 또는 전송 동의를 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "기록을 찾을 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STALE_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "STALE_VERSION",
+                  "message": "최신 기록으로 다시 비교하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "TOO_LARGE",
+                  "message": "입력을 줄여 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_INPUT",
+                  "message": "입력 항목을 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "example": "r1"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Review"
+              },
+              "example": {
+                "revision": 1,
+                "claim": {
+                  "skill": "FastAPI",
+                  "category": "Backend",
+                  "actor": "self",
+                  "kind": "apply",
+                  "action": "독서 기록 조회 API 구현",
+                  "quote": "저는 FastAPI로 독서 기록 조회 API를 만들었습니다.",
+                  "question": null
+                },
+                "decision": "confirm"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/skills": {
+      "get": {
+        "summary": "스택과 근거 조회",
+        "description": "Skill, Experience, Evidence",
+        "responses": {
+          "200": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Records"
+                },
+                "example": {
+                  "records": [
+                    {
+                      "id": "r1",
+                      "project_id": "p1",
+                      "revision": 2,
+                      "claim": {
+                        "skill": "FastAPI",
+                        "category": "Backend",
+                        "actor": "self",
+                        "kind": "apply",
+                        "action": "독서 기록 조회 API 구현",
+                        "quote": "저는 FastAPI로 독서 기록 조회 API를 만들었습니다.",
+                        "question": null
+                      },
+                      "status": "confirmed",
+                      "source": "model",
+                      "evidence_ids": [
+                        "e1"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SESSION_EXPIRED",
+                  "message": "다시 시작해 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tree": {
+      "get": {
+        "summary": "그래프 조회",
+        "description": "프로젝트, 경험, 목표, 계획 조인",
+        "responses": {
+          "200": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tree"
+                },
+                "example": {
+                  "nodes": [
+                    {
+                      "id": "p1",
+                      "label": "독서 기록 API",
+                      "state": "project"
+                    },
+                    {
+                      "id": "r1",
+                      "label": "FastAPI",
+                      "state": "confirmed"
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "source": "p1",
+                      "target": "r1",
+                      "relation": "uses"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SESSION_EXPIRED",
+                  "message": "다시 시작해 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals": {
+      "post": {
+        "summary": "목표 설정",
+        "description": "GrowthGoal, Project",
+        "responses": {
+          "201": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Goal"
+                },
+                "example": {
+                  "id": "g1",
+                  "project_id": "p1",
+                  "target": "pytest",
+                  "budget_min": 120,
+                  "buffer_pct": 25
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SESSION_EXPIRED",
+                  "message": "다시 시작해 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "요청 출처 또는 전송 동의를 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "기록을 찾을 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "TOO_LARGE",
+                  "message": "입력을 줄여 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_INPUT",
+                  "message": "입력 항목을 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalInput"
+              },
+              "example": {
+                "project_id": "p1",
+                "target": "pytest",
+                "budget_min": 120,
+                "buffer_pct": 25
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans": {
+      "post": {
+        "summary": "활동 후보 생성",
+        "description": "Goal, 확인 기록, 추천기, Plan, Activity",
+        "responses": {
+          "200": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plans"
+                },
+                "example": {
+                  "goal": {
+                    "id": "g1",
+                    "project_id": "p1",
+                    "target": "pytest",
+                    "budget_min": 120,
+                    "buffer_pct": 25
+                  },
+                  "plans": [
+                    {
+                      "id": "a1",
+                      "goal_id": "g1",
+                      "activity": {
+                        "title": "빈 목록 응답 검사",
+                        "base_min": 60,
+                        "cost": "free",
+                        "requirements": [
+                          "로컬 조회 API 실행 가능"
+                        ],
+                        "steps": [
+                          "기존 검사와 중복 확인",
+                          "빈 목록 응답을 검증하는 pytest 작성",
+                          "기대값을 바꿔 실패 확인 후 복원"
+                        ],
+                        "test": "빈 목록에서 200과 []를 검사합니다.",
+                        "proofs": [
+                          "실패 로그",
+                          "복원 후 통과 로그"
+                        ],
+                        "risk": "실제 사용자 DB와 테스트 DB를 분리합니다.",
+                        "reason": "직접 구현한 조회 API를 활용하여 pytest 실행 근거를 남깁니다.",
+                        "record_ids": [
+                          "r1"
+                        ]
+                      },
+                      "version": 1,
+                      "status": "draft"
+                    },
+                    {
+                      "id": "a2",
+                      "goal_id": "g1",
+                      "activity": {
+                        "title": "검색 조건별 응답 검사",
+                        "base_min": 120,
+                        "cost": "free",
+                        "requirements": [
+                          "고정된 도서 자료 준비 가능"
+                        ],
+                        "steps": [
+                          "중복 검사 확인",
+                          "검색 조건 3개 준비",
+                          "pytest 매개변수화 후 실패와 복원 기록"
+                        ],
+                        "test": "각 검색 결과의 항목 수와 제목을 비교합니다.",
+                        "proofs": [
+                          "실패 로그",
+                          "복원 후 통과 로그"
+                        ],
+                        "risk": "테스트 데이터 순서가 달라질 수 있습니다.",
+                        "reason": "직접 구현한 조회 API를 활용하여 pytest 실행 근거를 남깁니다.",
+                        "record_ids": [
+                          "r1"
+                        ]
+                      },
+                      "version": 1,
+                      "status": "draft"
+                    }
+                  ],
+                  "hold_reason": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SESSION_EXPIRED",
+                  "message": "다시 시작해 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "요청 출처 또는 전송 동의를 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "기록을 찾을 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STALE_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "STALE_VERSION",
+                  "message": "최신 기록으로 다시 비교하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "TOO_LARGE",
+                  "message": "입력을 줄여 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_INPUT",
+                  "message": "입력 항목을 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "INVALID_MODEL_OUTPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_MODEL_OUTPUT",
+                  "message": "모델 결과를 확인할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "TIMEOUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "TIMEOUT",
+                  "message": "처리 시간이 초과되었습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Generate"
+              },
+              "example": {
+                "goal_id": "g1",
+                "provider": "openai",
+                "consent": true
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "최근 목표의 계획 복원",
+        "description": "Plan, Activity",
+        "responses": {
+          "200": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plans"
+                },
+                "example": {
+                  "goal": {
+                    "id": "g1",
+                    "project_id": "p1",
+                    "target": "pytest",
+                    "budget_min": 120,
+                    "buffer_pct": 25
+                  },
+                  "plans": [
+                    {
+                      "id": "a1",
+                      "goal_id": "g1",
+                      "activity": {
+                        "title": "빈 목록 응답 검사",
+                        "base_min": 60,
+                        "cost": "free",
+                        "requirements": [
+                          "로컬 조회 API 실행 가능"
+                        ],
+                        "steps": [
+                          "기존 검사와 중복 확인",
+                          "빈 목록 응답을 검증하는 pytest 작성",
+                          "기대값을 바꿔 실패 확인 후 복원"
+                        ],
+                        "test": "빈 목록에서 200과 []를 검사합니다.",
+                        "proofs": [
+                          "실패 로그",
+                          "복원 후 통과 로그"
+                        ],
+                        "risk": "실제 사용자 DB와 테스트 DB를 분리합니다.",
+                        "reason": "직접 구현한 조회 API를 활용하여 pytest 실행 근거를 남깁니다.",
+                        "record_ids": [
+                          "r1"
+                        ]
+                      },
+                      "version": 1,
+                      "status": "draft"
+                    },
+                    {
+                      "id": "a2",
+                      "goal_id": "g1",
+                      "activity": {
+                        "title": "검색 조건별 응답 검사",
+                        "base_min": 120,
+                        "cost": "free",
+                        "requirements": [
+                          "고정된 도서 자료 준비 가능"
+                        ],
+                        "steps": [
+                          "중복 검사 확인",
+                          "검색 조건 3개 준비",
+                          "pytest 매개변수화 후 실패와 복원 기록"
+                        ],
+                        "test": "각 검색 결과의 항목 수와 제목을 비교합니다.",
+                        "proofs": [
+                          "실패 로그",
+                          "복원 후 통과 로그"
+                        ],
+                        "risk": "테스트 데이터 순서가 달라질 수 있습니다.",
+                        "reason": "직접 구현한 조회 API를 활용하여 pytest 실행 근거를 남깁니다.",
+                        "record_ids": [
+                          "r1"
+                        ]
+                      },
+                      "version": 1,
+                      "status": "draft"
+                    }
+                  ],
+                  "hold_reason": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SESSION_EXPIRED",
+                  "message": "다시 시작해 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/compare": {
+      "post": {
+        "summary": "시간과 제약 재계산",
+        "description": "Goal, Plan, 비교 스냅샷 저장, AI 없음",
+        "responses": {
+          "200": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparison"
+                },
+                "example": {
+                  "options": [
+                    {
+                      "plan_id": "a1",
+                      "total_min": 75,
+                      "reasons": []
+                    },
+                    {
+                      "plan_id": "a2",
+                      "total_min": 150,
+                      "reasons": [
+                        "time"
+                      ]
+                    }
+                  ],
+                  "recommended_id": "a1",
+                  "snapshot": "s1"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SESSION_EXPIRED",
+                  "message": "다시 시작해 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "요청 출처 또는 전송 동의를 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "기록을 찾을 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STALE_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "STALE_VERSION",
+                  "message": "최신 기록으로 다시 비교하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "TOO_LARGE",
+                  "message": "입력을 줄여 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_INPUT",
+                  "message": "입력 항목을 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Compare"
+              },
+              "example": {
+                "goal_id": "g1",
+                "budget_min": 120,
+                "buffer_pct": 25,
+                "checks": [
+                  {
+                    "plan_id": "a1",
+                    "version": 1,
+                    "requirements_met": true,
+                    "cost_ok": true,
+                    "duplicate": false
+                  },
+                  {
+                    "plan_id": "a2",
+                    "version": 1,
+                    "requirements_met": true,
+                    "cost_ok": true,
+                    "duplicate": false
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/{id}/select": {
+      "post": {
+        "summary": "실행할 계획 선택",
+        "description": "최신 비교 재확인, Plan 갱신",
+        "responses": {
+          "200": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                },
+                "example": {
+                  "id": "a1",
+                  "goal_id": "g1",
+                  "activity": {
+                    "title": "빈 목록 응답 검사",
+                    "base_min": 60,
+                    "cost": "free",
+                    "requirements": [
+                      "로컬 조회 API 실행 가능"
+                    ],
+                    "steps": [
+                      "기존 검사와 중복 확인",
+                      "빈 목록 응답을 검증하는 pytest 작성",
+                      "기대값을 바꿔 실패 확인 후 복원"
+                    ],
+                    "test": "빈 목록에서 200과 []를 검사합니다.",
+                    "proofs": [
+                      "실패 로그",
+                      "복원 후 통과 로그"
+                    ],
+                    "risk": "실제 사용자 DB와 테스트 DB를 분리합니다.",
+                    "reason": "직접 구현한 조회 API를 활용하여 pytest 실행 근거를 남깁니다.",
+                    "record_ids": [
+                      "r1"
+                    ]
+                  },
+                  "version": 2,
+                  "status": "active"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SESSION_EXPIRED",
+                  "message": "다시 시작해 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "요청 출처 또는 전송 동의를 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "기록을 찾을 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STALE_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "STALE_VERSION",
+                  "message": "최신 기록으로 다시 비교하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "TOO_LARGE",
+                  "message": "입력을 줄여 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_INPUT",
+                  "message": "입력 항목을 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "example": "a1"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Select"
+              },
+              "example": {
+                "version": 1,
+                "snapshot": "s1"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/{id}/results": {
+      "post": {
+        "summary": "결과 등록과 트리 갱신",
+        "description": "Result, Evidence, Experience, History 원자 처리",
+        "responses": {
+          "201": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                },
+                "example": {
+                  "result_id": "z1",
+                  "status": "recorded",
+                  "missing": [],
+                  "new_record_id": "r2",
+                  "version": 3
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SESSION_EXPIRED",
+                  "message": "다시 시작해 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "요청 출처 또는 전송 동의를 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "기록을 찾을 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STALE_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "STALE_VERSION",
+                  "message": "최신 기록으로 다시 비교하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "TOO_LARGE",
+                  "message": "입력을 줄여 주세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_INPUT",
+                  "message": "입력 항목을 확인하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMIT",
+                  "message": "잠시 후 다시 시도하세요.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "서비스를 사용할 수 없습니다.",
+                  "request_id": "demo"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "example": "a1"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Submit"
+              },
+              "example": {
+                "version": 2,
+                "summary": "빈 목록 응답을 pytest로 확인했습니다.",
+                "actual_min": 65,
+                "proofs": [
+                  {
+                    "criterion_index": 0,
+                    "artifact": "demo-log-0",
+                    "command": "python -m pytest -q",
+                    "expected": "1 failed (의도한 실패)",
+                    "observed": "1 failed (의도한 실패)",
+                    "passed": true
+                  },
+                  {
+                    "criterion_index": 1,
+                    "artifact": "demo-log-1",
+                    "command": "python -m pytest -q",
+                    "expected": "1 passed",
+                    "observed": "1 passed",
+                    "passed": true
+                  }
+                ],
+                "self_checked": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

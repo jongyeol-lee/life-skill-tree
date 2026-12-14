@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "Language",
+              "Frontend",
+              "Backend",
+              "AI_ML",
+              "Database",
+              "DevOps",
+              "Engineering",
+              "Other"
+            ]
+          },
+          "actor": {
+            "type": "string",
+            "enum": [
+              "self",
+              "team",
+              "other",
+              "unknown"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mention",
+              "study",
+              "practice",
+              "apply",
+              "solve",
+              "verify",
+              "improve",
+              "planned",
+              "negated",
+              "conflict"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "skill",
+          "category",
+          "actor",
+          "kind",
+          "action",
+          "quote",
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 20
+    }
+  },
+  "required": [
+    "claims"
+  ],
+  "additionalProperties": false
+}

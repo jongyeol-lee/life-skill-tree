@@ -1,0 +1,41 @@
+# Local runtime, credentials and private material
+.venv/
+.env*
+!.env.example
+*.pem
+*.key
+*.pfx
+credentials*.json
+secrets/
+private/
+personal/
+uploads/
+raw/
+*.zip
+*.gguf
+*.safetensors
+
+# Local databases and generated results
+*.db
+*.db-*
+*.sqlite*
+*.log
+logs/
+eval/runs/
+**/holdout.jsonl
+**/responses.json
+**/eval/data/*
+!eval/data/dev.jsonl
+
+# Tool outputs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+node_modules/
+dist/
+.vscode/
+.idea/
