@@ -34,4 +34,4 @@
 - 목표 적합성과 실행 조건은 모델의 텍스트만으로 확정하지 않는다. 대시보드에 원시 점수 대신 보류 질문, 원문 위치, 현재 선택 가능 여부와 검증할 증빙을 보여 준다. 검사 명령·경로는 표시용 텍스트로 취급한다.
 - dev에서 발견된 분류 오류와 잘못된 ID를 [AI 실험 보고서](Part2_AI_PoC_Report.md)에 기록했다. 실험 로그는 eval/runs에만 두고 커밋하지 않는다. 사람 루브릭과 최종 평가는 별개다.
 
-최초 로컬 커밋의 예정 메시지는 `feat: implement Life Skill Tree PoC and validate local Qwen inference`다. 원격 저장소와 push는 이번 작업에 포함하지 않았다.
+개발 기준점은 main 최초 로컬 커밋 2e31524이며 메시지는 `feat: implement Life Skill Tree PoC and validate local Qwen inference`다. 원격 저장소와 push는 이번 작업에 포함하지 않았다.

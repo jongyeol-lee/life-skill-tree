@@ -69,6 +69,13 @@ class Ollama(HTTPProvider):
                     schema = deepcopy(schema)
                     claim = schema["properties"]["claims"]["items"]["properties"]
                     claim["quote"]["enum"] = lines
+            elif task == "Proposal":
+                # 원본 계약을 유지하면서 이번 요청에서 허용된 근거로만 생성을 제한한다.
+                ids = json.loads(content).get("record_ids")
+                if ids:
+                    schema = deepcopy(schema)
+                    activity = schema["properties"]["activities"]["items"]["properties"]
+                    activity["record_ids"]["items"]["enum"] = ids
             body["format"] = schema
         return "http://127.0.0.1:11434/api/chat", {}, body
 

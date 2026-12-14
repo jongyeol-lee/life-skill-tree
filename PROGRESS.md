@@ -25,4 +25,24 @@
 - python -m eval.run_evaluation --local qwen3.5:4b --save 절차를 part2.2~2.4에서 수행했다. dev 6건 중 접근 불명 1건을 제외해 각 25회, 연결 확인 6회를 포함한 전체 로컬 추론 81회다. 클라우드 호출·추가 모델 설치 없음. 최종 p95 5.798초, 구조화 20/20, EB F1 0.9333, 개인 회수 4/4다. 미검수 dev 진단으로 한정한다.
 - 언어 분류, 인용 제약, 오탐, 가정한 코드 경로, 실패 분모를 보완했다. 마지막 필터는 같은 모델 응답을 재사용해 검증했다. 주차 앱을 별도 재실행해 팀 AWS와 개인 CSS 분리, r2 확인 후 38분 활동과 추가 호출 0회를 확인했다. 미해결 사항은 생략 주체와 가정한 테스트 조건이다.
 - python -m pytest backend/tests -q -p no:cacheprovider 전체 87건 통과. Mock 평가 25회 요청 오류 0건. Node와 npm은 다른 프로젝트에만 별도 설치되어 있어 독립 도구 준비가 필요하다. Part 3 서버와 화면 개발 착수 가능.
-- 최초 로컬 Git 커밋 메시지 계획은 feat: implement Life Skill Tree PoC and validate local Qwen inference다. 결과 확인은 git rev-list --max-parents=0 HEAD와 git status --short --branch를 쓴다. 원격 생성·push 없음. 상세 내용은 docs/reports 4개 문서에 있다.
+- git diff --cached --check에서 CRLF 차이를 확인하고 대상 파일의 인덱스만 기존 Git 설정으로 정규화했다. 재검증 성공, 제외 대상 추적 0개.
+- main 최초 로컬 커밋 2e3152426dc4341cc553188e1a9c91e526125f75 성공. 메시지는 feat: implement Life Skill Tree PoC and validate local Qwen inference다. 35개 파일, 5,888줄. 직후 git status --short --branch 결과는 ## main이었다. 전역 Git 설정 변경·원격 생성·push 없음. 이후 이 일지와 결과·인수 문서에 해시를 추가해 후속 커밋 대상 3개가 남는다.
+
+## 2026-12-14 · Part 3 로컬 웹 MVP
+
+- 목적은 기존 근거 검증과 성장 계획을 FastAPI, SQLite, React 및 실제 Ollama로 연결하는 것이다. 지정 루트 main 2e31524에서 시작했다. 기존 미커밋 문서 3개의 변경을 보존했다. 샌드박스 setup refresh 오류로 승인 검토를 거쳐 실행했고 Git 소유권 경고는 명령별 `git -c safe.directory=C:/Projects/life-skill-tree status --short --branch`로 제한했다.
+- 시작 전 `.\.venv\Scripts\python.exe -m pytest backend/tests -q -p no:cacheprovider` 87건 통과. 루트 .venv에서 `python.exe -m pip install --disable-pip-version-check --no-cache-dir fastapi uvicorn` 실행, requirements.txt에 6개 핀 추가, pip check 통과. 기존 Python 3.12.7 유지.
+- Node.js 공식 24.24.0 Windows ZIP을 Invoke-WebRequest로 받고 Get-FileHash의 SHA-256을 대조한 뒤 tar -xf로 풀었다. 초기 node_modules 임시 경로에서 사용자 승인 후 /.tools/ 한 줄을 .gitignore에 추가하고 .tools/node와 .tools/npm-cache로 옮겼다. node.exe -v 및 npm.cmd -v 확인. 전역 설치와 영구 PATH 수정 없음.
+- frontend에서 `npm.cmd install --save-exact --no-fund --no-audit react@19 react-dom@19 lucide-react`, `npm.cmd install --save-dev --save-exact --no-fund --no-audit vite@8 typescript@6 @types/react@19 @types/react-dom@19 playwright-core` 실행. 잠금 파일 보존. npm.cmd exec의 일회성 prettier@3으로 웹 코드 서식을 정리했다.
+- backend/app의 main.py, database.py, schemas/web.py, services/web_plans.py를 추가했다. config.py와 ai/providers/http.py에서 로컬 모델과 요청별 ID 열거를 처리했다. 기존 검증기, 계산기, 계약은 유지했다. 180일 세션, 소유권, 프로젝트 버전, 원문과 수정본, 비교 스냅샷과 증빙 원자 저장을 연결했다.
+- frontend/src의 main, Projects, Growth, Tree, Avatar, shared, api, styles로 온보딩, 프로젝트, 개인 확인, 분야별 스택, 트리, 목표와 비교, 제출 및 이력을 연결했다. RPG 캐릭터와 읽기 쉬운 문서형 정보를 결합했다. run.ps1, README.md, AGENTS.md 및 docs/reports의 Part 3 보고서 5개와 Part 4 인수를 작성했다.
+- 중간 회귀 87건 통과. backend/tests/test_web.py의 Mock 및 HTTP 모의 테스트 추가 후 101건, 응답 모델 보강 후 101건, 최종 `.\run.ps1 test` 105건 통과·0건 실패. Starlette TestClient의 httpx 사용 중단 예정 경고 1건. `npm.cmd run build`, 최종 `.\run.ps1 build` TypeScript와 Vite 통과, lucide-react use client 경고 2건. `.\.venv\Scripts\python.exe -m pip check` 정상.
+- frontend에서 `node.exe e2e.mjs`와 루트 `.\run.ps1 e2e`로 Chrome 실제 모델 검증 4회. 1회차 목표 연결 부족으로 후보 0건 → 제약 입력 구체화. 2회차 장애 복구 후 자동화가 팀 AWS 비활성 버튼을 선택해 시간 초과 → CSS 범위 선택. 3회차 pytest 두 후보 각 15분, 여유 20% 시 18분. 재시작 중 health 한 번 실패 → 상태 확인과 대기 추가. 4회차 추정 필터로 유효 1안, 수정·미리보기·빈 증빙·접근 차단·근거 부족·재접속과 사용자 분리까지 통과. 예기치 않은 콘솔 오류 0건. docs/screenshots/part3에는 3회차 실제 캡처 18장을 보존했다.
+- 합성 전용 파일 DB 4개의 calls 집계에서 실제 로컬 Qwen 11회, HTTP 모의 연결 실패 3회, 시간 재계산 추가 추론 0회. 합성 제출은 실제 기능 개선으로 간주하지 않는다. 외부 모델·추가 모델·독립 평가·배포 미실행. 긴 문서, 모바일 실기기, 장기 세션, 외부 사용자 검증은 남았다.
+- `.\run.ps1 init`, `.\run.ps1 api`, `.\run.ps1 web`, `.\run.ps1 check` 실행. 127.0.0.1:5173 응답 200, 직접 및 프록시 /api/v1/health 정상. 개발 DB는 합성 검증 DB와 분리했다.
+- git check-ignore, diff --check, status -uall 및 구현 파일 키 패턴 확인. 자동 승인 검토가 명시적 승인 근거 부족을 이유로 기존 문서 커밋과 신규 구현 커밋을 거절했다. 스테이징 및 신규 커밋 없음. 원격 변경 없음. [실행별 결과](docs/reports/Part3_Test_Report.md)와 [인수](docs/reports/Part4_Handoff.md)를 참조한다.
+
+## 2026-12-14 · Part 3 로컬 커밋 승인
+
+- 사용자가 Part 3 구현 및 개발 기록의 로컬 커밋을 명시적으로 승인했다. 기존 3개 문서의 기준점 기록도 보존했다. 프로젝트 한정 Git 옵션으로 status --short --branch -uall, diff --cached --stat, check-ignore, ls-files -ci --exclude-standard를 확인했다. 기존 스테이징과 제외 대상 추적 파일은 없었다.
+- 커밋 메시지는 `feat: complete Life Skill Tree web MVP and integration tests`다. 원격 저장소 생성과 push는 제외했다.

@@ -5,6 +5,8 @@ from dotenv import dotenv_values
 
 from .schemas.models import ROOT
 
+LOCAL_MODEL = os.getenv("AI_MODEL") or "qwen3.5:4b"
+
 
 def settings():
     # 명시적으로 실제 공급자를 선택했을 때만 로컬 설정을 읽는다.

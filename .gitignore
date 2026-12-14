@@ -28,6 +28,7 @@ eval/runs/
 !eval/data/dev.jsonl
 
 # Tool outputs
+/.tools/
 __pycache__/
 *.py[cod]
 .pytest_cache/
