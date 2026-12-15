@@ -1,0 +1,281 @@
+[
+  {
+    "id": "books",
+    "date": "2026-12-15T01:49:38.326Z",
+    "chrome": "158.0.8127.108",
+    "typed": [
+      "features",
+      "role"
+    ],
+    "chars": 13,
+    "actions": 12,
+    "captureMs": 466,
+    "steps": 4,
+    "auto": {
+      "tech": [
+        [
+          "Python",
+          "Language"
+        ],
+        [
+          "FastAPI",
+          "Backend"
+        ]
+      ],
+      "features": "독서 기록 조회 API",
+      "title": "독서 기록 API",
+      "description": "읽은 책을 잊지 않도록 독서 기록을 조회하는 서비스입니다.",
+      "structure": "README.md · requirements.txt · app/main.py · tests/test_books.py",
+      "tests": "테스트 파일 있음 · 통과 여부 미확인",
+      "candidates": [
+        "저는 FastAPI로 독서 기록 조회 API를 만들었습니다."
+      ],
+      "facts": [
+        "의존성 설정 · 사용 미확정",
+        "테스트 소스 · 통과 미확인",
+        "이름",
+        "목적",
+        "기능 · 독서 기록 조회 API",
+        "Language",
+        "Backend"
+      ],
+      "files": [
+        "README.md",
+        "requirements.txt",
+        "app/main.py",
+        "tests/test_books.py"
+      ],
+      "excluded": {
+        "제외 경로·형식": 1
+      },
+      "partial": [],
+      "warnings": [
+        "일부 파일이나 문장이 제외됐습니다. 아래 전송 범위를 확인하세요.",
+        "해결할 문제 근거를 확인할 수 없어 제외했습니다."
+      ],
+      "tokens": [
+        311,
+        62
+      ]
+    },
+    "ms": 1877,
+    "changed": [
+      "features"
+    ],
+    "errors": [],
+    "missing": [],
+    "actors": [
+      [
+        "FastAPI",
+        "self",
+        []
+      ]
+    ],
+    "calls": [
+      {
+        "task": "Import",
+        "elapsed_ms": 1295,
+        "success": true
+      },
+      {
+        "task": "Extraction",
+        "elapsed_ms": 1502,
+        "success": true
+      },
+      {
+        "task": "Proposal",
+        "elapsed_ms": 6788,
+        "success": true
+      }
+    ],
+    "skills": [
+      "FastAPI"
+    ]
+  },
+  {
+    "id": "sales",
+    "date": "2026-12-15T01:49:53.894Z",
+    "chrome": "158.0.8127.108",
+    "typed": [
+      "features",
+      "role"
+    ],
+    "chars": 13,
+    "actions": 12,
+    "captureMs": 0,
+    "steps": 4,
+    "auto": {
+      "tech": [
+        [
+          "Python",
+          "Language"
+        ],
+        [
+          "pandas",
+          "AI_ML"
+        ]
+      ],
+      "features": "흩어진 거래 내역을 월별로 집계하는 도구입니다.",
+      "title": "매출 분석",
+      "description": "흩어진 거래 내역을 월별로 집계하는 도구입니다.",
+      "structure": "README · report.py",
+      "tests": "",
+      "candidates": [
+        "나는 pandas로 월별 매출 집계를 구현했다."
+      ],
+      "facts": [
+        "이름",
+        "목적",
+        "기능 · 흩어진 거래 내역을 월별로 집계하는 도구입니다.",
+        "Language",
+        "AI_ML"
+      ],
+      "files": [
+        "README",
+        "report.py"
+      ],
+      "excluded": {
+        "제외 경로·형식": 1
+      },
+      "partial": [],
+      "warnings": [
+        "일부 파일이나 문장이 제외됐습니다. 아래 전송 범위를 확인하세요."
+      ],
+      "tokens": [
+        216,
+        70
+      ]
+    },
+    "ms": 1747,
+    "changed": [
+      "features"
+    ],
+    "errors": [],
+    "missing": [],
+    "actors": [
+      [
+        "pandas",
+        "self",
+        []
+      ]
+    ],
+    "calls": [
+      {
+        "task": "Import",
+        "elapsed_ms": 1273,
+        "success": true
+      },
+      {
+        "task": "Extraction",
+        "elapsed_ms": 1443,
+        "success": true
+      }
+    ],
+    "skills": [
+      "pandas"
+    ]
+  },
+  {
+    "id": "parking",
+    "date": "2026-12-15T01:49:58.270Z",
+    "chrome": "158.0.8127.108",
+    "typed": [
+      "features",
+      "role"
+    ],
+    "chars": 24,
+    "actions": 13,
+    "captureMs": 0,
+    "steps": 4,
+    "auto": {
+      "tech": [
+        [
+          "Python",
+          "Language"
+        ],
+        [
+          "FastAPI",
+          "Backend"
+        ],
+        [
+          "JavaScript",
+          "Language"
+        ],
+        [
+          "React",
+          "Frontend"
+        ]
+      ],
+      "features": "빈 주차 공간을 찾기 쉽게 주차 현황을 보여주는 서비스, 주차 조회 API",
+      "title": "주차 안내",
+      "description": "빈 주차 공간을 찾기 쉽게 주차 현황을 보여주는 서비스입니다.",
+      "structure": "README.md · ui/package.json · api/main.py · ui/Card.jsx",
+      "tests": "",
+      "candidates": [
+        "팀은 FastAPI로 주차 조회 API를 만들었다.",
+        "나는 React로 주차 카드 화면을 구현했다."
+      ],
+      "facts": [
+        "의존성 설정 · 사용 미확정",
+        "이름",
+        "목적",
+        "기능 · 빈 주차 공간을 찾기 쉽게 주차 현황을 보여주는 서비스",
+        "기능 · 주차 조회 API",
+        "Language",
+        "Backend",
+        "Frontend"
+      ],
+      "files": [
+        "README.md",
+        "ui/package.json",
+        "api/main.py",
+        "ui/Card.jsx"
+      ],
+      "excluded": {
+        "제외 경로·형식": 1
+      },
+      "partial": [],
+      "warnings": [
+        "일부 파일이나 문장이 제외됐습니다. 아래 전송 범위를 확인하세요.",
+        "원문과 일치하지 않거나 범위를 벗어난 기능을 제외했습니다."
+      ],
+      "tokens": [
+        332,
+        108
+      ]
+    },
+    "ms": 2280,
+    "changed": [
+      "features"
+    ],
+    "errors": [],
+    "missing": [],
+    "actors": [
+      [
+        "FastAPI",
+        "team",
+        []
+      ],
+      [
+        "React",
+        "self",
+        []
+      ]
+    ],
+    "calls": [
+      {
+        "task": "Import",
+        "elapsed_ms": 1651,
+        "success": true
+      },
+      {
+        "task": "Extraction",
+        "elapsed_ms": 1899,
+        "success": true
+      }
+    ],
+    "skills": [
+      "React"
+    ]
+  }
+]

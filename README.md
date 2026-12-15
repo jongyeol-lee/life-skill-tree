@@ -1,4 +1,4 @@
-# Life Skill Tree · Part 3
+# Life Skill Tree · Part 3-Plus
 
 기존 프로젝트에서 직접 한 일을 원문으로 확인하고, 로컬 AI가 제안한 활동을 비교한 뒤 증빙과 함께 기록하는 Windows 웹 앱입니다. 경험과 목표를 구분하며 실력 점수는 계산하지 않습니다.
 
@@ -31,9 +31,17 @@ check는 로컬 태그와 모델 준비 상태를 확인합니다. `qwen3.5:4b`�
 
 새 복제본은 먼저 아래 Part 2의 Python 가상환경 준비 절차를 따릅니다. [공식 Windows x64 압축본](https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip)을 [SHA-256 목록](https://nodejs.org/dist/v24.24.0/SHASUMS256.txt)과 대조한 후 압축 안의 node.exe와 npm.cmd가 루트 `.tools\node\` 바로 아래에 오도록 풉니다. 시스템 PATH 설정은 필요 없습니다.
 
+## 프로젝트 자료로 시작하기
+
+첫 프로젝트 등록 → AI 자동 등록에서 사용 권한이 있는 ZIP 또는 UTF-8 README·MD·TXT를 선택합니다. 원본에서 개인정보와 비밀키를 먼저 제거하세요. ZIP은 5 MiB, 압축 전 합계 16 MiB, 최대 250개 항목, 각 파일과 단일 문서는 512 KiB까지입니다. 로컬 AI가 일부 내용을 선별해 정리합니다. 경로와 원문, 기술 분야, 누락된 내용을 확인하고 개인·팀과 발췌를 검토한 후 저장하세요. 경험 분석과 본인 확인은 별도입니다.
+
+[결과 및 체험](docs/reports/Part3Plus_Result_Report.md) · [비교와 측정 양식](docs/reports/Part3Plus_Comparison_Report.md) · [실제 화면](docs/evidence/part3-plus/evidence_index.md) · [보안·API](docs/reports/Part3Plus_Implementation_Report.md)
+
+서버 두 개를 종료한 뒤 frontend 폴더에서 `..\.tools\node\node.exe compare.mjs after`를 실행하면 [합성 사례](docs/evidence/part3-plus/test_case_manifest.json)를 루트 .tools의 books.zip, sales.zip, parking.zip으로 준비하고 실제 Chrome·Qwen 검증을 수행합니다. 재현 결과는 .tools/registration 아래에 저장합니다.
+
 ## 직접 확인
 
-1. 첫 프로젝트 등록에서 접근 권한을 사용 가능으로 설정합니다. 합성 예시는 ‘독서 기록 API’, ‘개인 개발’, ‘저는 FastAPI로 독서 기록 조회 API를 만들었습니다.’입니다.
+1. 첫 프로젝트 등록 → 직접 등록에서 접근 권한을 사용 가능으로 설정합니다. 합성 예시는 ‘독서 기록 API’, ‘개인 개발’, ‘저는 FastAPI로 독서 기록 조회 API를 만들었습니다.’입니다.
 2. 저장 후 AI 경험 분석을 누르고 인용과 주체를 검토합니다. 잘못된 후보는 수정하거나 제외합니다. 팀 활동은 개인 기록에서 제외됩니다.
 3. 본인 경험 확인 후 스킬 트리에서 FastAPI를 누릅니다. 새 성장 목표에 pytest, 180분, 여유율 25%를 넣고 ‘pytest로 빈 목록 검증과 검색 조건 검증을 별도의 두 가지 활동으로 비교하고 싶습니다. 로컬 무료 환경입니다.’를 입력합니다.
 4. 변화 미리보기와 시간 및 조건 비교를 사용합니다. 1분에서 보류되는지, 300분과 20%로 바꿔도 AI 요청 수가 유지되는지 확인합니다. 목표 적합성, 준비, 중복 여부와 예상 증빙을 확인해 한 활동을 고릅니다. 모델에 따라 제안 수와 내용은 달라질 수 있습니다.

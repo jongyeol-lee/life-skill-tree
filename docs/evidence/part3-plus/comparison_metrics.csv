@@ -1,0 +1,7 @@
+phase,case,utc,steps,required_text_fields,required_controls,typed,chars,actions,register_ms,import_ms,extract_ms,calls_through_extraction,mismatches,missing,analyzed_files,excluded_files,changed_prefills
+before,books,2026-12-15T01:38:48.372Z,2,2,2,6,102,10,208,0,5365,1,0,0,,,
+before,sales,2026-12-15T01:38:56.093Z,2,2,2,6,84,10,223,0,1409,1,0,0,,,
+before,parking,2026-12-15T01:38:58.998Z,2,2,2,6,151,11,232,0,1870,1,0,0,,,
+after,books,2026-12-15T01:49:38.326Z,4,2,6,2,13,12,1877,1295,1502,2,0,0,4,1,1
+after,sales,2026-12-15T01:49:53.894Z,4,2,6,2,13,12,1747,1273,1443,2,0,0,2,1,1
+after,parking,2026-12-15T01:49:58.270Z,4,2,6,2,24,13,2280,1651,1899,2,0,0,4,1,1

@@ -1,0 +1,118 @@
+[
+  {
+    "id": "books",
+    "date": "2026-12-15T01:38:48.372Z",
+    "chrome": "158.0.8127.108",
+    "typed": [
+      "title",
+      "role",
+      "excerpt",
+      "description",
+      "stack",
+      "features"
+    ],
+    "chars": 102,
+    "actions": 10,
+    "captureMs": 520.1210000000001,
+    "steps": 2,
+    "ms": 208,
+    "errors": [],
+    "missing": [],
+    "actors": [
+      [
+        "FastAPI",
+        "self",
+        []
+      ]
+    ],
+    "calls": [
+      {
+        "task": "Extraction",
+        "elapsed_ms": 5365,
+        "success": true
+      }
+    ],
+    "skills": [
+      "FastAPI"
+    ]
+  },
+  {
+    "id": "sales",
+    "date": "2026-12-15T01:38:56.093Z",
+    "chrome": "158.0.8127.108",
+    "typed": [
+      "title",
+      "role",
+      "excerpt",
+      "description",
+      "stack",
+      "features"
+    ],
+    "chars": 84,
+    "actions": 10,
+    "captureMs": 0,
+    "steps": 2,
+    "ms": 223,
+    "errors": [],
+    "missing": [],
+    "actors": [
+      [
+        "pandas",
+        "self",
+        []
+      ]
+    ],
+    "calls": [
+      {
+        "task": "Extraction",
+        "elapsed_ms": 1409,
+        "success": true
+      }
+    ],
+    "skills": [
+      "pandas"
+    ]
+  },
+  {
+    "id": "parking",
+    "date": "2026-12-15T01:38:58.998Z",
+    "chrome": "158.0.8127.108",
+    "typed": [
+      "title",
+      "role",
+      "excerpt",
+      "description",
+      "stack",
+      "features"
+    ],
+    "chars": 151,
+    "actions": 11,
+    "captureMs": 0,
+    "steps": 2,
+    "ms": 232,
+    "errors": [],
+    "missing": [],
+    "actors": [
+      [
+        "FastAPI",
+        "team",
+        []
+      ],
+      [
+        "React",
+        "self",
+        []
+      ]
+    ],
+    "calls": [
+      {
+        "task": "Extraction",
+        "elapsed_ms": 1870,
+        "success": true
+      }
+    ],
+    "skills": [
+      "React"
+    ]
+  }
+]

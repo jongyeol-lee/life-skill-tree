@@ -46,3 +46,12 @@
 
 - 사용자가 Part 3 구현 및 개발 기록의 로컬 커밋을 명시적으로 승인했다. 기존 3개 문서의 기준점 기록도 보존했다. 프로젝트 한정 Git 옵션으로 status --short --branch -uall, diff --cached --stat, check-ignore, ls-files -ci --exclude-standard를 확인했다. 기존 스테이징과 제외 대상 추적 파일은 없었다.
 - 커밋 메시지는 `feat: complete Life Skill Tree web MVP and integration tests`다. 원격 저장소 생성과 push는 제외했다.
+
+## 2026-12-15 · Part 3-Plus
+
+- `git status --short --branch`, `git rev-parse HEAD`, `git remote -v`, `git ls-remote origin refs/heads/main`으로 main과 origin/main의 a64dfd5와 깨끗한 작업 트리를 확인했다. GitHub 플러그인은 404, 로컬 Git 인증 조회는 성공, 인증 없는 조회는 차단됐다. 기본 샌드박스 초기화 실패 후 승인 절차로 프로젝트 명령을 실행했다.
+- 최초 `.\run.ps1 check`에서 Ollama 준비, API 중지 확인. `.\run.ps1 test` 기존 105건 통과. [합성 기준표](docs/evidence/part3-plus/test_case_manifest.json) 작성 후 frontend에서 `..\.tools\node\node.exe compare.mjs before`로 서비스 수정 전에 8장·3사례 실측을 확보했다.
+- 구현 83808b8. 메모리 ZIP 전처리, 문서·코드 단서, Ollama Import, 구조화 검증, 편집 가능한 초안·근거와 기존 등록 흐름을 연결했다. 웹 0.3.0, 새 의존성·DDL 변경 없음. `.\run.ps1 test` 중간 105건 통과, 역슬래시 ZIP 테스트 실패 후 작성기 정규화를 보완해 136→137→최종 140건 통과. `.\run.ps1 build` 통과. Starlette 경고 1건, lucide-react 경고 2건.
+- `.\run.ps1 e2e` 4회 중 추천 근거·목표 필터로 3회 보류 후 기존 입력으로 직접 등록·증빙까지 통과했다. `..\.tools\node\node.exe compare.mjs after`에서 아이콘 import 누락, Chrome 응답 계측 오류를 수정했다. 첫 완주 후 제목·소개 누락과 문제 오분류를 보완했다. 최종 `..\.tools\node\node.exe compare.mjs after --capture` 성공. 자동 등록·개인 확인·트리·추천·모바일·오류 포함 18장을 확보했다. 실제 추론 29회와 브라우저 HTTP 모의 장애 2회를 분리했다. pytest는 Mock·HTTP 모의다.
+- `.\.tools\node\node.exe .tools/part3plus.mjs`로 합성 캡처 비교본과 CSV·SVG를 만들고 확인했다. 일회성 편집 도구는 로컬에만 두었다. [보고서](docs/reports/Part3Plus_Result_Report.md)와 [색인](docs/evidence/part3-plus/evidence_index.md)에 산식, 실패 및 사용 범위를 기록했다. 실제 사용자·실기기·독립 평가·외부 배포는 미실행이다.
+- `.\run.ps1 api`, `.\run.ps1 web`, `.\run.ps1 check` 실행. 웹 200과 health 정상. 기존 DB 초기화 없이 로컬 개발 서버를 실행했다. `git diff --cached --check`, `git check-ignore`, `git ls-files -ci --exclude-standard` 및 키 패턴을 검사했다. 이번 지시서 12절이 지정한 로컬 커밋과 기존 비공개 origin/main 일반 push 범위만 사용한다.
