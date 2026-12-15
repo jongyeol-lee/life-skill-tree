@@ -1,0 +1,104 @@
+.register .panel {
+  padding: 32px;
+  gap: 20px;
+}
+.register article button {
+  margin-top: auto;
+  align-self: flex-start;
+}
+.suggested {
+  border-color: #9181fb;
+  background: linear-gradient(135deg, #fff 30%, #eeecff);
+}
+.upload,
+.register {
+  max-width: 940px;
+  margin: auto;
+}
+.drop {
+  align-items: center;
+  text-align: center;
+  border: 2px dashed #beb9f7;
+  background: #f7f7ff;
+  padding: 34px 16px;
+  border-radius: 18px;
+}
+.drop > svg:first-child {
+  width: 42px;
+  height: 42px;
+  color: var(--brand);
+}
+.drop h3 {
+  max-width: 100%;
+}
+.picker {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--brand);
+  color: white;
+  padding: 11px 20px;
+}
+.picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0 !important;
+}
+.picker:focus-within {
+  outline: 3px solid #2eabee;
+}
+.source {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.facts div {
+  padding: 7px 12px;
+  background: #f1efff;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #483d9d;
+}
+.sources[open] {
+  max-height: 420px;
+  overflow: auto;
+}
+.sources div {
+  margin-top: 12px;
+}
+.technology {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.technology select {
+  margin-left: auto;
+  max-width: 50%;
+  font-size: 14px;
+  padding: 6px 8px;
+}
+.technology button {
+  padding: 4px;
+}
+.editor fieldset input {
+  flex-shrink: 0;
+}
+@media (max-width: 680px) {
+  .register .panel {
+    padding: 20px;
+  }
+  .technology strong {
+    width: 100%;
+  }
+  .editor,
+  .editor .stack,
+  .upload {
+    min-width: 0;
+  }
+}

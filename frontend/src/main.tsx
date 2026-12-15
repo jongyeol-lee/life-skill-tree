@@ -24,6 +24,7 @@ import {
 import { api, type Workspace, type Status } from './api'
 import { pages, type Screen, type Page, title } from './shared'
 import { Editor, Projects, Review } from './Projects'
+import { Registration } from './Import'
 import { NewGoal, Plans, Activities } from './Growth'
 import { Tree } from './Tree'
 import { Avatar, Sky } from './Avatar'
@@ -36,7 +37,7 @@ const components = {
   '스킬 트리': Tree,
   '성장 계획': Plans,
   '활동 기록': Activities,
-  '프로젝트 등록': Editor,
+  '프로젝트 등록': Registration,
   '프로젝트 수정': Editor,
   '경험 검토': Review,
   '새 성장 목표': NewGoal,
@@ -123,7 +124,7 @@ function Home({ w, go }: Screen) {
           </div>
           <div className="intro">
             {[
-              [ScanText, '경험 확인', '기존 프로젝트를 적고 AI가 찾은 근거를 직접 검토해요.'],
+              [ScanText, '경험 확인', '자료를 올리거나 직접 적고 AI가 찾은 근거를 검토해요.'],
               [Route, '계획 비교', '같은 프로젝트로 할 수 있는 활동을 시간과 조건에 맞춰 골라요.'],
               [FileCheck2, '성장 기록', '결과와 증빙을 남기면 스킬 트리에 새 경험이 연결돼요.'],
             ].map(([Icon, label, desc], i) => (

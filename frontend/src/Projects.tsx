@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { ArrowRight, FileText, Pencil, Plus, Sparkles } from 'lucide-react'
+import { ArrowRight, FileText, Pencil, Plus, Sparkles, X } from 'lucide-react'
 import { api, type Entry, type ProjectData } from './api'
 import { actors, categories, Empty, kinds, type Screen, Values } from './shared'
+import type { Draft } from './Import'
+import type { Claim } from './api'
 
 const moreFields = {
   description: '프로젝트 소개',
@@ -23,15 +25,53 @@ const flags: Record<string, string> = {
 }
 const access = { allowed: '사용 가능', unknown: '권한 미확인', blocked: '접근 불가' }
 
-export function Editor({ w, id, go, run }: Screen) {
+export function Editor({ w, id, go, run, draft }: Screen & { draft?: Draft }) {
   const p = w.projects.find((x) => x.id === id)
+  const initial = draft?.technologies.map((t) => t.name).join(', ') ?? p?.stack ?? ''
+  const [stack, change] = useState(initial)
+  const original = draft
+    ? Object.fromEntries(draft.technologies.map((t) => [t.name, t.category]))
+    : (p?.domains ?? {})
+  const [domains, update] = useState<Domains>(original)
+  const [excerpt, write] = useState(p?.excerpt ?? '')
+  const [problem, setProblem] = useState('')
   return (
     <form
       className="panel stack editor"
       onSubmit={(e) => {
         e.preventDefault()
         const f = Object.fromEntries(new FormData(e.currentTarget))
-        const data = { ...f, role: f.role || '미기재', team: f.team === 'team', revision: p?.revision }
+        const names = [
+          ...new Set(
+            String(f.stack)
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean),
+          ),
+        ]
+        const imported = draft || p?.reviewed_fields
+        if (imported && (names.length > 24 || names.some((n) => n.length > 60))) {
+          setProblem('기술은 24개, 기술명은 60자까지 저장할 수 있습니다.')
+          return
+        }
+        const fields = imported
+          ? Object.fromEntries(names.map((n) => [n, Object.hasOwn(domains, n) ? domains[n] : 'Other']))
+          : {}
+        const changed = draft
+          ? ((['title', 'description', 'features', 'tests', 'structure'] as const).filter(
+              (k) => draft[k] !== f[k],
+            ) as string[])
+          : p?.reviewed_fields
+        if (draft && f.stack !== initial) changed?.push('stack')
+        if (draft && JSON.stringify(fields) !== JSON.stringify(original)) changed?.push('domains')
+        const data = {
+          ...f,
+          domains: fields,
+          reviewed_fields: changed,
+          role: f.role || '미기재',
+          team: f.team === 'team',
+          revision: p?.revision,
+        }
         run('프로젝트 저장 중', async () => {
           const saved = await api<ProjectData>(
             p ? '/projects/' + id : '/projects',
@@ -42,7 +82,7 @@ export function Editor({ w, id, go, run }: Screen) {
         })
       }}
     >
-      <h2>어떤 프로젝트에서 일했나요?</h2>
+      {draft ? <Evidence d={draft} /> : <h2>어떤 프로젝트에서 일했나요?</h2>}
       <div className="pair">
         <label>
           프로젝트명
@@ -50,18 +90,76 @@ export function Editor({ w, id, go, run }: Screen) {
             name="title"
             required
             maxLength={80}
-            defaultValue={p?.title}
+            defaultValue={draft?.title ?? p?.title}
             placeholder="프로젝트 이름"
           />
         </label>
         <label>
           진행 방식
-          <select name="team" defaultValue={p?.team ? 'team' : 'solo'}>
+          <select required name="team" defaultValue={draft ? '' : p?.team ? 'team' : 'solo'}>
+            {draft && (
+              <option value="" disabled>
+                진행 방식을 선택하세요
+              </option>
+            )}
             <option value="solo">개인 프로젝트</option>
             <option value="team">팀 프로젝트</option>
           </select>
         </label>
       </div>
+      {draft && (
+        <>
+          <label>
+            프로젝트 소개
+            <textarea name="description" rows={2} maxLength={300} defaultValue={draft.description} />
+          </label>
+          <label>
+            주요 기능
+            <input name="features" maxLength={300} defaultValue={draft.features} />
+          </label>
+          <TechFields {...{ d: draft, stack, change, domains, update }} />
+          <label>
+            구조와 구현 상태
+            <input name="structure" maxLength={300} defaultValue={draft.structure} />
+          </label>
+          <label>
+            기존 테스트 및 검증 경험
+            <input name="tests" maxLength={300} defaultValue={draft.tests} />
+          </label>
+          <fieldset className="stack">
+            <legend>어떤 일을 직접 맡았나요?</legend>
+            <p>
+              경험 분석에 쓸 문장을 선택하거나 아래에 작성하세요. 자료 속 ‘나’가 본인인지 확인하고, 팀의
+              작업은 주체를 그대로 남겨 주세요.
+            </p>
+            {draft.candidates.map((n) => {
+              const line = draft.refs[n - 1][2]
+              const lines = excerpt.split('\n')
+              return (
+                <label key={n}>
+                  <input
+                    type="checkbox"
+                    checked={lines.includes(line)}
+                    onChange={(e) =>
+                      write(
+                        e.target.checked
+                          ? [...lines.filter(Boolean), line].join('\n')
+                          : lines.filter((l) => l !== line).join('\n'),
+                      )
+                    }
+                  />
+                  #{n} {line}
+                </label>
+              )
+            })}
+            {!draft.candidates.length && (
+              <small>
+                수행 주체가 명확한 문장을 찾지 못했습니다. 직접 맡은 일을 기술명과 함께 적어 주세요.
+              </small>
+            )}
+          </fieldset>
+        </>
+      )}
       <label>
         내가 맡은 역할 (선택)
         <input name="role" maxLength={120} defaultValue={p?.role} placeholder="담당한 기능과 범위" />
@@ -73,29 +171,32 @@ export function Editor({ w, id, go, run }: Screen) {
           required
           rows={6}
           maxLength={4000}
-          defaultValue={p?.excerpt}
+          value={excerpt}
+          onChange={(e) => write(e.target.value)}
           placeholder="본인이 한 일은 ‘나는’, 팀이 한 일은 ‘팀은’으로 구분해 한 문장씩 적어 주세요."
         />
       </label>
       <small>
         최대 4,000자 · 로컬 AI에는 역할과 발췌만 전달됩니다. 개인정보, 키, 비공개 코드는 제외하세요.
       </small>
-      <details>
-        <summary>프로젝트 세부 정보 (선택)</summary>
-        {Object.entries(moreFields).map(([key, label]) => (
-          <label key={key}>
-            {label}
-            <input
-              name={key}
-              defaultValue={p?.[key as keyof typeof moreFields]}
-              maxLength={key === 'stack' ? 200 : 300}
-            />
-          </label>
-        ))}
-      </details>
+      {!draft && (
+        <details>
+          <summary>프로젝트 세부 정보 (선택)</summary>
+          {Object.entries(moreFields).map(([key, label]) => (
+            <label key={key}>
+              {label}
+              <input
+                name={key}
+                defaultValue={p?.[key as keyof typeof moreFields]}
+                maxLength={key === 'stack' ? 200 : 300}
+              />
+            </label>
+          ))}
+        </details>
+      )}
       <label>
         프로젝트 접근 및 활용 권한
-        <select name="access" defaultValue={p?.access || 'unknown'}>
+        <select name="access" defaultValue={draft ? 'allowed' : p?.access || 'unknown'}>
           {Object.entries(access).map(([k, v]) => (
             <option value={k} key={k}>
               {v}
@@ -103,6 +204,17 @@ export function Editor({ w, id, go, run }: Screen) {
           ))}
         </select>
       </label>
+      {problem && (
+        <p role="alert" className="warn">
+          {problem}
+        </p>
+      )}
+      {draft && (
+        <label className="good">
+          <input type="checkbox" required /> 초안과 수행 주체를 검토했습니다. 저장 후 분석 후보를 별도로
+          확인합니다.
+        </label>
+      )}
       {p && (
         <p className="warn">
           수정하면 기존 분석과 미완료 계획이 만료되어 다시 확인해야 합니다. 완료 기록은 보존됩니다.
@@ -275,6 +387,31 @@ export function Review({ w, id, go, run }: Screen) {
           </button>
         </div>
         <p className="pre">{p.excerpt}</p>
+        {p.reviewed_fields && (
+          <details>
+            <summary>검토한 프로젝트 정보</summary>
+            <p>
+              {p.description} · {p.features}
+            </p>
+            <p>
+              {Object.entries(p.domains)
+                .map(([n, c]) => n + ' (' + categories[c] + ')')
+                .join(' · ')}
+            </p>
+            <small>
+              최초 초안에서 수정한 항목 ·{' '}
+              {p.reviewed_fields
+                .map((k) =>
+                  k === 'title'
+                    ? '프로젝트명'
+                    : k === 'domains'
+                      ? '분야'
+                      : moreFields[k as keyof typeof moreFields],
+                )
+                .join(', ') || '없음'}
+            </small>
+          </details>
+        )}
         {p.access !== 'allowed' ? (
           <p className="warn">분석하려면 프로젝트 수정에서 활용 권한을 확인하세요.</p>
         ) : (
@@ -316,6 +453,123 @@ export function Review({ w, id, go, run }: Screen) {
           <ArrowRight />
         </button>
       )}
+    </div>
+  )
+}
+
+export function Evidence({ d }: { d: Draft }) {
+  const paths = new Set(d.refs.map((r) => r[1]))
+  const missing = ['목적', '해결할 문제', 'AI 기능', '데이터베이스', '배포'].filter((k) => !d.facts[k])
+  return (
+    <div className="stack source">
+      <h2>
+        <Sparkles />
+        AI가 정리한 프로젝트 초안
+      </h2>
+      <p>
+        AI가 원문에서 고른 내용입니다. 실제 구현 여부와 담당자를 확인하세요. 기술 분류는 프로젝트
+        메모에만 저장됩니다.
+      </p>
+      {d.warnings.map((s, i) => (
+        <small key={i} className="warn">
+          {s}
+        </small>
+      ))}
+      <div className="facts">
+        {Object.entries(d.facts).map(([key, ids]) => (
+          <div key={key}>
+            <strong>{key}</strong>{' '}
+            {ids
+              .slice(0, 4)
+              .map((n) => '#' + n)
+              .join(' ')}
+            {['해결할 문제', 'AI 기능', '데이터베이스', '배포'].includes(key) && (
+              <p>{d.refs[ids[0] - 1][2]}</p>
+            )}
+          </div>
+        ))}
+      </div>
+      <small>미확인 · {missing.concat('테스트 통과 여부', '개인 기여도').join(' · ')}</small>
+      <details className="sources">
+        <summary>
+          근거 파일 {paths.size}개 · 전송한 원문 {d.refs.length}줄 보기
+        </summary>
+        {Object.entries(d.excluded).map(([k, v]) => (
+          <p key={k}>
+            {k} 제외 {v}개
+          </p>
+        ))}
+        {d.partial.length > 0 && <p>일부만 전송 · {d.partial.join(', ')}</p>}
+        {d.refs.map(([n, path, line]) => (
+          <div key={n}>
+            <small>
+              #{n} · {path}
+            </small>
+            <blockquote>{line}</blockquote>
+          </div>
+        ))}
+      </details>
+    </div>
+  )
+}
+
+export type Domains = Record<string, Claim['category']>
+export function TechFields({
+  d,
+  stack,
+  change,
+  domains,
+  update,
+}: {
+  d: Draft
+  stack: string
+  change: (s: string) => void
+  domains: Domains
+  update: (v: Domains) => void
+}) {
+  const names = [
+    ...new Set(
+      stack
+        .split(',')
+        .map((n) => n.trim())
+        .filter(Boolean),
+    ),
+  ]
+  return (
+    <div className="stack">
+      <label>
+        기술 스택 · 쉼표로 추가하거나 삭제하세요
+        <input name="stack" maxLength={200} value={stack} onChange={(e) => change(e.target.value)} />
+      </label>
+      {names.map((name) => {
+        const source = d.technologies.find((t) => t.name === name)
+        return (
+          <div className="line technology" key={name}>
+            <strong>{name}</strong>
+            <small>{source ? source.basis + ' #' + source.line : '직접 추가'}</small>
+            <select
+              aria-label={name + ' 분야'}
+              value={Object.hasOwn(domains, name) ? domains[name] : 'Other'}
+              onChange={(e) => update({ ...domains, [name]: e.target.value as Claim['category'] })}
+            >
+              {Object.entries(categories).map(([k, v]) => (
+                <option value={k} key={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="link"
+              aria-label={name + ' 삭제'}
+              onClick={() => change(names.filter((n) => n !== name).join(', '))}
+            >
+              <X />
+            </button>
+          </div>
+        )
+      })}
+      <small>소스 확장자와 import는 기술 사용 단서입니다. 실제로 사용하지 않은 항목은 삭제하세요.</small>
     </div>
   )
 }

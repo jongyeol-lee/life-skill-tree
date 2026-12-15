@@ -1,5 +1,5 @@
 """원본 v0.1.0 입력의 웹 확장. 소유자와 기록 상태는 서버만 결정한다."""
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field
 
@@ -19,6 +19,9 @@ class ProjectInput(Strict):
     features: str = Field(default="", max_length=300)
     structure: str = Field(default="", max_length=300)
     tests: str = Field(default="", max_length=300)
+    # 선택 메타데이터는 프로젝트 JSON에만 두며 개인 역량 판정에 쓰지 않는다.
+    domains: dict[Annotated[Text, Field(max_length=60)], Category] = Field(default_factory=dict, max_length=24)
+    reviewed_fields: list[Literal["title", "description", "features", "stack", "tests", "structure", "domains"]] | None = Field(default=None, max_length=7)
 
 
 class Edit(ProjectInput):
@@ -116,7 +119,7 @@ class Skill(Strict):
 
 
 class Call(Strict):
-    task: Literal["Extraction", "Proposal"]
+    task: Literal["Extraction", "Proposal", "Import"]
     elapsed_ms: int
     success: bool
 

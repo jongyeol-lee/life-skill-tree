@@ -18,6 +18,8 @@ export type ProjectData = Project & {
   features: string
   structure: string
   tests: string
+  domains: Record<string, Claim['category']>
+  reviewed_fields: string[] | null
 }
 export type Entry = Experience & {
   original: Claim

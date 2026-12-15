@@ -6,14 +6,19 @@ import time
 from contextlib import asynccontextmanager
 from hashlib import sha256
 from threading import Lock
+from urllib.parse import unquote
 
 import httpx
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from jsonschema import ValidationError as SchemaError
+from starlette.concurrency import run_in_threadpool
 
 from .ai.extraction import extract_experiences
+from .ai.project_import import prepare, summarize
+from .schemas.imports import Draft
+from .services.project_files import MAX_UPLOAD, UploadError
 from .ai.providers.http import ModelError, Ollama
 from .ai.recommendation import generate_growth_activities, allowed_records
 from .config import LOCAL_MODEL
@@ -45,7 +50,7 @@ def create_app(path=DEFAULT_DB, provider=None):
         initialize(path)
         yield
 
-    app = FastAPI(title="Life Skill Tree", version="0.2.0", lifespan=lifespan, docs_url=None, redoc_url=None)
+    app = FastAPI(title="Life Skill Tree", version="0.3.0", lifespan=lifespan, docs_url=None, redoc_url=None)
     api = APIRouter(prefix="/api/v1")
     model = provider or Ollama(LOCAL_MODEL)
     gpu = Lock()
@@ -59,7 +64,8 @@ def create_app(path=DEFAULT_DB, provider=None):
                 headers.get("origin", "http://127.0.0.1:8000") not in ORIGINS or
                 headers.get("sec-fetch-site") == "cross-site"):
             return error(403, "같은 서비스 화면에서 요청하세요.")
-        if int(headers.get("content-length", 0)) > 100000 or headers.get("transfer-encoding"):
+        limit = MAX_UPLOAD if request.url.path == "/api/v1/import" else 100000
+        if int(headers.get("content-length", 0)) > limit or headers.get("transfer-encoding"):
             return error(413, "입력 분량을 줄여 주세요.")
         try:
             response = await call_next(request)
@@ -153,6 +159,24 @@ def create_app(path=DEFAULT_DB, provider=None):
     def state(owner=Depends(user)):
         with connect(path) as db:
             return workspace(db, owner)
+
+    @api.post("/import", response_model=Draft)
+    async def draft(request: Request, owner=Depends(user)):
+        if request.headers.get("x-import-consent") != "1":
+            raise HTTPException(403, "자료 활용 권한과 로컬 분석 동의를 확인하세요.")
+        if request.headers.get("content-type") != "application/octet-stream":
+            raise HTTPException(415, "파일 한 개를 선택하세요.")
+        name = unquote(request.headers.get("x-file-name", ""))
+        blob = bytearray()
+        async for chunk in request.stream():
+            if len(blob) + len(chunk) > MAX_UPLOAD:
+                raise HTTPException(413, "5 MiB 이하의 자료만 지원합니다.")
+            blob.extend(chunk)
+        try:
+            prepared = await run_in_threadpool(prepare, name, bytes(blob))
+        except UploadError as exc:
+            raise HTTPException(422, str(exc)) from None
+        return await run_in_threadpool(infer, owner, "Import", lambda: summarize(model, *prepared))
 
     @api.get("/projects", response_model=dict[str, list[web.ProjectView]])
     def projects(owner=Depends(user)):

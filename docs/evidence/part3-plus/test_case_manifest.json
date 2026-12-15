@@ -1,0 +1,57 @@
+[
+  {
+    "id": "books",
+    "title": "독서 기록 API",
+    "description": "읽은 책을 잊지 않도록 독서 기록을 조회하는 서비스입니다.",
+    "team": false,
+    "role": "개인 개발",
+    "excerpt": "저는 FastAPI로 독서 기록 조회 API를 만들었습니다.",
+    "features": "독서 기록 조회",
+    "stack": "Python, FastAPI",
+    "categories": ["Language", "Backend"],
+    "unknown": ["배포", "DB", "테스트 통과 여부"],
+    "files": {
+      "README.md": "# 독서 기록 API\n읽은 책을 잊지 않도록 독서 기록을 조회하는 서비스입니다.\n개인 프로젝트\n저는 FastAPI로 독서 기록 조회 API를 만들었습니다.",
+      "app/main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get('/books')\ndef books(): return ['바다']",
+      "requirements.txt": "fastapi\nredis",
+      "tests/test_books.py": "from app.main import books\ndef test_books(): assert books()",
+      "dist/skip.js": "// build"
+    }
+  },
+  {
+    "id": "sales",
+    "title": "매출 분석",
+    "description": "흩어진 거래 내역을 월별로 집계하는 도구입니다.",
+    "team": false,
+    "role": "개인 개발",
+    "excerpt": "나는 pandas로 월별 매출 집계를 구현했다.",
+    "features": "월별 매출 집계",
+    "stack": "Python, pandas",
+    "categories": ["Language", "AI_ML"],
+    "unknown": ["모델 학습", "배포", "테스트", "DB"],
+    "files": {
+      "README": "# 매출 분석\n흩어진 거래 내역을 월별로 집계하는 도구입니다.\n개인 프로젝트\n나는 pandas로 월별 매출 집계를 구현했다.",
+      "report.py": "import pandas as pd\ndef monthly(rows): return pd.DataFrame(rows).groupby('month').sum()",
+      "data/raw.txt": "synthetic sample"
+    }
+  },
+  {
+    "id": "parking",
+    "title": "주차 안내",
+    "description": "빈 주차 공간을 찾기 쉽게 주차 현황을 보여주는 서비스입니다.",
+    "team": true,
+    "role": "화면 담당",
+    "excerpt": "팀은 FastAPI로 주차 조회 API를 만들었다.\n나는 React로 주차 카드 화면을 구현했다.",
+    "features": "주차 조회 API, 주차 카드 화면",
+    "stack": "Python, FastAPI, JavaScript, React",
+    "categories": ["Language", "Backend", "Language", "Frontend"],
+    "unknown": ["팀 API의 개인 기여", "DB", "배포", "테스트"],
+    "files": {
+      "README.md": "# 주차 안내\n빈 주차 공간을 찾기 쉽게 주차 현황을 보여주는 서비스입니다.\n팀 프로젝트\n팀은 FastAPI로 주차 조회 API를 만들었다.\n나는 React로 주차 카드 화면을 구현했다.",
+      "api/main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get('/parking')\ndef parking(): return ['free']",
+      "ui/Card.jsx": "import React from 'react'\nexport default function Card({space}) { return <article>{space}</article> }",
+      "ui/package.json": "{\"dependencies\":{\"react\":\"19\",\"axios\":\"1\"}}",
+      "node_modules/demo/index.js": "// ignored"
+    }
+  }
+]
