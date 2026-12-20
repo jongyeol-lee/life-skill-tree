@@ -30,6 +30,7 @@ class Edit(ProjectInput):
 
 class Generate(Strict):
     goal_id: Id
+    focus_record_id: Id | None = None
     provider: Literal["local"]
     consent: bool
 

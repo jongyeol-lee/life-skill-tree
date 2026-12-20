@@ -294,10 +294,15 @@ def create_app(path=DEFAULT_DB, provider=None):
             if db.execute("SELECT 1 FROM plans WHERE goal_id=?", (gid,)).fetchone():
                 raise HTTPException(409, "이미 생성된 추천입니다. 저장된 후보를 확인하세요.")
 
-        def generate():
-            return generate_growth_activities(model, p, g, records, context=row["context"])
+        allowed = allowed_records(p, records)
+        if data.focus_record_id is not None and data.focus_record_id not in allowed:
+            raise HTTPException(422, "선택한 원문 경험이 유효하지 않습니다. 근거를 다시 선택하세요.")
 
-        result = infer(owner, "Proposal", generate) if allowed_records(p, records) else generate()
+        def generate():
+            return generate_growth_activities(model, p, g, records, context=row["context"],
+                                              focus_record_id=data.focus_record_id)
+
+        result = infer(owner, "Proposal", generate) if allowed else generate()
         with connect(path, True) as db:
             project(db, owner, p.id, p.revision)
             if db.execute("SELECT 1 FROM plans WHERE goal_id=?", (gid,)).fetchone():
