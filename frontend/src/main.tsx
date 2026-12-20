@@ -1,40 +1,34 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowRight,
-  BookOpenCheck,
+  BookOpen,
   Bot,
-  CheckCircle2,
-  ChevronRight,
   CircleAlert,
-  FileCheck2,
-  FolderKanban,
-  House,
-  Layers,
+  Compass,
+  Home,
   LoaderCircle,
-  Plus,
-  Route,
-  ScanText,
+  Package,
+  Play,
   ShieldCheck,
   Sprout,
-  Target,
-  Trees,
   X,
 } from 'lucide-react'
 import { api, type Workspace, type Status } from './api'
-import { pages, type Screen, type Page, title } from './shared'
+import { pages, type Screen, type Page } from './shared'
 import { Editor, Projects, Review } from './Projects'
 import { Registration } from './Import'
 import { NewGoal, Plans, Activities } from './Growth'
 import { Tree } from './Tree'
-import { Avatar, Sky } from './Avatar'
+import { Tutorial } from './Tutorial'
+import { Avatar } from './Avatar'
 import './styles.css'
 
-const icons = [House, FolderKanban, Trees, Route, BookOpenCheck]
+import './map.css'
+
+const icons = [Compass, Package, BookOpen]
 const components = {
-  '성장 홈': Home,
+  '성장 지도': Tree,
   프로젝트: Projects,
-  '스킬 트리': Tree,
   '성장 계획': Plans,
   '활동 기록': Activities,
   '프로젝트 등록': Registration,
@@ -43,213 +37,83 @@ const components = {
   '새 성장 목표': NewGoal,
 }
 
-function Home({ w, go }: Screen) {
-  const personal = w.records.filter((r) => r.personal)
-  const skills = w.skills.filter((s) => personal.some((r) => s.record_ids.includes(r.id)))
-  const pending = w.records.filter((r) => r.status === 'pending')
-  const current = w.plans.filter((p) => p.status === 'active').reverse()
-  const g = w.goals
-    .filter((g) => !g.stale && !w.plans.some((p) => p.goal_id === g.id && p.status === 'recorded'))
-    .at(-1)
-  const recent = w.history.at(-1)
-  const start = !w.projects.length
+const hints = {
+  '프로젝트 등록': [
+    '자료 선택',
+    '원문에서 직접 맡은 일을 골라 주세요. 초안을 검토하고 저장해야 목록에 추가돼요.',
+  ],
+  '프로젝트 수정': ['원문 수정', '수정 후에는 이전 분석과 미완료 계획을 다시 확인해야 해요.'],
+  '경험 검토': ['담당 범위 확인', '내가 직접 한 일만 골라요. 팀의 작업과 앞으로 할 일은 구분해 주세요.'],
+  '새 성장 목표': ['목표 설정', '원하는 행동을 고른 뒤 목표와 조건을 내 상황에 맞게 바꿔 보세요.'],
+  '성장 계획': [
+    '방법 비교',
+    '오늘 쓸 수 있는 시간과 준비물을 확인해요. 비교만 할 때는 AI를 다시 부르지 않아요.',
+  ],
+  '활동 기록': ['실습과 증빙', '예상한 결과와 실제 결과를 비교해 보세요. 직접 확인한 내용만 남겨요.'],
+}
+function Guide({ w, id, page, go }: Screen & { page: keyof typeof hints }) {
+  const plan = w.plans.find((p) => p.id === id)
+  const goal = w.goals.find((g) => g.id === (plan?.goal_id || id))
+  const project = w.projects.find(
+    (p) => p.id === (goal?.project_id || w.records.find((r) => r.id === id)?.project_id || id),
+  )
+  const count = w.records.filter(
+    (r) => r.project_id === project?.id && r.personal && r.source !== 'result',
+  ).length
   return (
-    <div className="stack home">
-      <section className="hero">
-        <Sky />
-        <div className="copy">
-          <div className="kicker">
-            <Sprout />
-            {start ? 'LIFE SKILL TREE' : 'MY GROWTH MAP'}
-          </div>
-          {start ? (
-            <>
-              <h1>
-                해 온 일에서 찾는
-                <br />
-                <em>나의 다음 성장</em>
-              </h1>
-              <p>
-                프로젝트에서 직접 쌓은 경험을 스킬 트리로 확인하고,
-                <br className="wide" />
-                지금 할 수 있는 성장 활동을 골라 보세요.
-              </p>
-              <button onClick={() => go('프로젝트 등록')}>
-                첫 프로젝트 등록
-                <ArrowRight />
-              </button>
-            </>
-          ) : (
-            <>
-              <h1>
-                {g ? '다음 성장 목표' : '나의 성장 지도'}
-                <br />
-                <em>{g?.target || '기술 ' + skills.length + '개 확인'}</em>
-              </h1>
-              <p>
-                프로젝트 {w.projects.length}개 · 본인 확인 {personal.length}건 · 진행 중 {current.length}
-                건
-              </p>
-              <div className="actions">
-                <button onClick={() => go('스킬 트리')}>
-                  스킬 트리 탐색
-                  <ArrowRight />
-                </button>
-                <button className="glass" onClick={() => go('새 성장 목표')}>
-                  <Plus />
-                  성장 계획
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-        <div className="scene">
-          <div className="orbit" />
-          <div className="orbit inner" />
-          <Avatar started={!start} active={!!current.length} done={!!recent} />
-          {[ScanText, Layers, Target, FileCheck2].map((Icon, i) => (
-            <span className={'point p' + i} key={i}>
-              <Icon />
-            </span>
-          ))}
-        </div>
+    <aside className="guide stack">
+      <section className="panel">
+        <Avatar
+          started={!!w.projects.length}
+          active={plan?.status === 'active'}
+          done={plan?.status === 'recorded'}
+        />
+        <strong>새싹 코치</strong>
+        <p>
+          {plan?.status === 'recorded'
+            ? '증빙이 연결됐어요. 성장 지도에서 어떤 경험이 추가됐는지 확인해 보세요.'
+            : goal?.hold_reason && !w.plans.some((p) => p.goal_id === goal.id)
+              ? '보류 이유를 확인하고 원문을 검토하거나 목표와 시간을 수정해 보세요.'
+              : hints[page][1]}
+        </p>
       </section>
-      {start ? (
-        <>
+      {project && page !== '새 성장 목표' && (
+        <section className="panel stack">
+          <small>
+            <Package /> 선택 프로젝트
+          </small>
+          <h3>{project.title}</h3>
           <div className="line">
-            <h2>성장 기록을 시작하는 방법</h2>
-            <small>
-              <ShieldCheck />내 컴퓨터에서만 분석
-            </small>
+            <small>원문 본인 확인</small>
+            <b>{count}건</b>
           </div>
-          <div className="intro">
-            {[
-              [ScanText, '경험 확인', '자료를 올리거나 직접 적고 AI가 찾은 근거를 검토해요.'],
-              [Route, '계획 비교', '같은 프로젝트로 할 수 있는 활동을 시간과 조건에 맞춰 골라요.'],
-              [FileCheck2, '성장 기록', '결과와 증빙을 남기면 스킬 트리에 새 경험이 연결돼요.'],
-            ].map(([Icon, label, desc], i) => (
-              <article className="panel stack" key={i}>
-                <div className="line">
-                  <span className="tile">
-                    <Icon />
-                  </span>
-                  <b>0{i + 1}</b>
-                </div>
-                <h3>{String(label)}</h3>
-                <p>{String(desc)}</p>
-              </article>
-            ))}
-          </div>
-        </>
-      ) : (
-        <>
-          {pending.length > 0 && (
-            <button className="notice" onClick={() => go('경험 검토', pending[0].project_id)}>
-              <CircleAlert />
-              검토 대기 중인 경험 {pending.length}건<ChevronRight />
-            </button>
+          {goal && (
+            <div className="line">
+              <small>가용 시간</small>
+              <b>{goal.budget_min}분</b>
+            </div>
           )}
-          <div className="pair">
-            <section className="panel stack">
-              <div className="line">
-                <h2>
-                  <Trees />
-                  기술 분야
-                </h2>
-                <button className="link" onClick={() => go('스킬 트리')}>
-                  전체 보기
-                  <ChevronRight />
-                </button>
-              </div>
-              {skills.length ? (
-                [...new Set(skills.map((s) => s.category))].map((cat) => (
-                  <article key={cat}>
-                    <small>
-                      {cat.replace('_', ' / ')} · {skills.filter((s) => s.category === cat).length}개
-                    </small>
-                    <div className="actions">
-                      {skills
-                        .filter((s) => s.category === cat)
-                        .map((s) => (
-                          <button
-                            className="sub"
-                            key={s.label}
-                            onClick={() => go('스킬 트리', s.record_ids[0])}
-                          >
-                            {s.label}
-                          </button>
-                        ))}
-                    </div>
-                  </article>
-                ))
-              ) : (
-                <p>원문에서 개인 경험을 확인하면 기술이 표시됩니다.</p>
-              )}
-            </section>
-            <section className="panel stack">
-              <div className="line">
-                <h2>
-                  <Route />
-                  성장 활동
-                </h2>
-                <button className="link" onClick={() => go('성장 계획')}>
-                  계획 보기
-                  <ChevronRight />
-                </button>
-              </div>
-              {current.map((p) => (
-                <button className="row" key={p.id} onClick={() => go('활동 기록', p.id)}>
-                  진행 중 · {p.activity.title}
-                  <ChevronRight />
-                </button>
-              ))}
-              {w.plans
-                .filter((p) => p.status === 'draft' && p.goal_id === g?.id)
-                .map((p) => (
-                  <button className="row" key={p.id} onClick={() => go('성장 계획', p.goal_id)}>
-                    추천 · {p.activity.title}
-                    <ChevronRight />
-                  </button>
-                ))}
-              {!current.length && !g && <p>목표와 가용 시간을 설정해 활동을 추천받으세요.</p>}
-              {recent && (
-                <button className="row" onClick={() => go('활동 기록', recent.plan_id)}>
-                  <CheckCircle2 />
-                  최근 완료 · {recent.target} · {title(w, recent.project_id)}
-                  <ChevronRight />
-                </button>
-              )}
-            </section>
-          </div>
-          <div className="line">
-            <h2>내 프로젝트</h2>
-            <button onClick={() => go('프로젝트 등록')}>
-              <Plus />
-              프로젝트 등록
-            </button>
-          </div>
-          <div className="panel">
-            {[...w.projects].reverse().map((p) => (
-              <button className="row" key={p.id} onClick={() => go('경험 검토', p.id)}>
-                {p.title}
-                <ChevronRight />
-              </button>
-            ))}
-          </div>
-        </>
+          <button className="sub" onClick={() => go('성장 지도', project.id)}>
+            지도에서 보기
+          </button>
+        </section>
       )}
-    </div>
+    </aside>
   )
 }
 
 function App() {
   const [w, setW] = useState<Workspace>()
   const [status, setStatus] = useState<Status>()
-  const [page, setPage] = useState<Page>('성장 홈')
+  const [page, setPage] = useState<Page>('성장 지도')
   const [id, setId] = useState('')
+  const [minutes, setMinutes] = useState<number>()
+  const [tutorial, open] = useState(false)
+  const locked = useRef(false)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
-  const go: Screen['go'] = (to, key = '') => {
+  const go: Screen['go'] = (to, key = '', budget) => {
+    setMinutes(budget)
     setPage(to)
     setId(key)
     setError('')
@@ -260,7 +124,8 @@ function App() {
       .then(setStatus)
       .catch(() => setStatus(undefined))
   const run: Screen['run'] = async (label, work) => {
-    if (busy) return
+    if (locked.current) return
+    locked.current = true
     setBusy(label)
     setError('')
     try {
@@ -273,6 +138,7 @@ function App() {
           .then(setW)
           .catch(() => {})
     } finally {
+      locked.current = false
       setBusy('')
       void health()
     }
@@ -285,13 +151,23 @@ function App() {
   useEffect(load, [])
   const View = components[page]
   const current =
-    page === '새 성장 목표' ? '성장 계획' : pages.some((p) => p === page) ? page : '프로젝트'
+    page === '새 성장 목표' || page === '성장 계획'
+      ? '성장 지도'
+      : pages.some((p) => p === page)
+        ? page
+        : '프로젝트'
+  const screen = w && { w, page, id, go, run, minutes, tutorial: () => open(true) }
+  const view = screen ? (
+    <View key={page + id} {...screen} />
+  ) : (
+    !busy && <button onClick={load}>다시 연결</button>
+  )
   return (
     <>
       <div inert={!!busy}>
         <header>
           <div className="shell">
-            <button className="logo" onClick={() => go('성장 홈')}>
+            <button className="logo" onClick={() => go('성장 지도')}>
               <span>
                 <Sprout />
               </span>
@@ -312,25 +188,55 @@ function App() {
                 )
               })}
             </nav>
-            <button
-              className={'health ' + (status?.ai_ready ? 'online' : '')}
-              onClick={health}
-              title={status?.model + ' · 상태 다시 확인'}
-            >
-              <Bot />
-              {status?.ai_ready ? 'AI 연결됨' : 'AI 상태 확인'}
+            <button className="tourbtn" onClick={() => open(true)}>
+              <Play />
+              튜토리얼
             </button>
           </div>
         </header>
-        <main className="shell">
-          {page !== '성장 홈' && <h1>{page}</h1>}
-          {w ? (
-            <View key={page + id} {...{ w, page, id, go, run }} />
+        <main className={page === '성장 지도' ? 'mapPage' : 'shell'}>
+          {page === '성장 지도' ? (
+            view
+          ) : page === '프로젝트' ? (
+            <>
+              <h1>프로젝트</h1>
+              {view}
+            </>
           ) : (
-            !busy && <button onClick={load}>다시 연결</button>
+            <>
+              <div className="pathnav line">
+                <button className="link" onClick={() => go(current)}>
+                  ← {current}
+                </button>
+                <b>
+                  {page === '활동 기록' && w?.history.some((h) => h.plan_id === id)
+                    ? '기록 완료'
+                    : hints[page][0]}
+                </b>
+                <button className="link" onClick={() => go('성장 지도')}>
+                  <Home /> 홈
+                </button>
+              </div>
+              <div className="work">
+                <article>
+                  <h1>{page}</h1>
+                  {view}
+                </article>
+                {screen && <Guide {...screen} page={page} />}
+              </div>
+            </>
           )}
         </main>
         <footer className="shell">
+          <button
+            className={'health ' + (status?.ai_ready ? 'online' : '')}
+            onClick={health}
+            title={status?.model + ' · 상태 다시 확인'}
+          >
+            <Bot />
+            {status?.ai_ready ? 'AI 연결됨' : 'AI 상태 확인'}
+          </button>
+
           <span>
             <ShieldCheck />
             개인 작업 공간 · 같은 브라우저에서 180일간 재접속
@@ -344,6 +250,15 @@ function App() {
           </p>
         </footer>
       </div>
+      {tutorial && (
+        <Tutorial
+          close={() => open(false)}
+          register={() => {
+            open(false)
+            go('프로젝트 등록')
+          }}
+        />
+      )}
       {busy && (
         <div className="overlay" role="status">
           <div>

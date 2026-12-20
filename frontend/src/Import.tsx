@@ -80,9 +80,10 @@ export function Registration(screen: Screen) {
             <FileCheck2 /> 초안 완성 · 저장 전
           </span>
           <button className="link" onClick={() => setDraft(undefined)}>
-            다른 자료 선택
+            초안 취소 · 다른 자료 선택
           </button>
         </div>
+        <p>아직 내 프로젝트에 추가되지 않았어요. 아래에서 원문과 역할을 확인한 뒤 저장하세요.</p>
         <Editor {...screen} draft={draft} />
       </div>
     )

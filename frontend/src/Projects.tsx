@@ -235,12 +235,28 @@ export function Projects({ w, go }: Screen) {
         <h2>내 프로젝트 · {w.projects.length}</h2>
         <button onClick={() => go('프로젝트 등록')}>
           <Plus />
-          프로젝트 등록
+          프로젝트 추가
         </button>
       </div>
+      <p>
+        저장한 정보만 같은 브라우저에서 다시 열 수 있어요. 원본 ZIP은 보관하지 않으며 쿠키 삭제나 만료
+        후에는 복구할 수 없어요.
+      </p>
       {w.projects.length === 0 && <p>첫 프로젝트를 등록하면 여기서 경험을 분석하고 수정할 수 있어요.</p>}
       {[...w.projects].reverse().map((p) => {
-        const rows = w.records.filter((r) => r.project_id === p.id)
+        const rows = w.records.filter((r) => r.project_id === p.id && r.source !== 'result')
+        const plans = w.plans.filter((a) =>
+          w.goals.some((g) => g.project_id === p.id && g.id === a.goal_id),
+        )
+        const status = plans.some((a) => a.status === 'active')
+          ? '진행 중'
+          : plans.some((a) => a.status === 'draft')
+            ? '계획 비교'
+            : rows.some((r) => r.status === 'pending')
+              ? '검토 대기'
+              : rows.some((r) => r.personal)
+                ? '경험 확인'
+                : '분석 전'
         return (
           <section key={p.id} className="panel stack">
             <div className="line">
@@ -256,11 +272,24 @@ export function Projects({ w, go }: Screen) {
               {p.team ? '팀' : '개인'} · {p.role} · {access[p.access]} · 버전 {p.revision}
             </p>
             <p>{p.description || p.excerpt.slice(0, 160)}</p>
+            <details>
+              <summary>상세 보기</summary>
+              {Object.entries(moreFields).map(([k, label]) => (
+                <p key={k}>
+                  {label} · {p[k as keyof typeof moreFields] || '미기재'}
+                </p>
+              ))}
+              <blockquote>{p.excerpt}</blockquote>
+            </details>
             <div className="line">
               <small>
-                본인 확인 {rows.filter((r) => r.personal).length} · 검토 대기{' '}
+                {status} · 기록 {plans.filter((a) => a.status === 'recorded').length}건 · 본인 확인{' '}
+                {rows.filter((r) => r.personal).length} · 검토 대기{' '}
                 {rows.filter((r) => r.status === 'pending').length}
               </small>
+              <button className="sub" onClick={() => go('성장 지도', p.id)}>
+                지도에서 보기
+              </button>
               <button onClick={() => go('경험 검토', p.id)}>
                 경험 검토
                 <ArrowRight />
@@ -438,8 +467,8 @@ export function Review({ w, id, go, run }: Screen) {
       {!!rows.length && (
         <div className="line">
           <h2>분석 후보 {rows.length}개</h2>
-          <button className="sub" onClick={() => go('스킬 트리')}>
-            스킬 트리 보기
+          <button className="sub" onClick={() => go('성장 지도', id)}>
+            성장 지도 보기
             <ArrowRight />
           </button>
         </div>

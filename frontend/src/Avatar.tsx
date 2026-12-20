@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 /** 프로젝트가 생기면 노트북이 열리고 진행 중에는 별, 완료 후에는 꽃이 나타난다. */
 export function Avatar({
   started = false,
@@ -8,6 +10,7 @@ export function Avatar({
   active?: boolean
   done?: boolean
 }) {
+  const uid = useId()
   return (
     <svg
       className="avatar"
@@ -16,16 +19,16 @@ export function Avatar({
       aria-label={'새싹 개발자' + (done ? ' · 증빙 연결' : '') + (active ? ' · 활동 진행 중' : '')}
     >
       <defs>
-        <linearGradient id="shell" x2=".3" y2="1">
+        <linearGradient id={uid + 'shell'} x2=".3" y2="1">
           <stop stopColor="#fff" />
           <stop offset=".64" stopColor="#e6f6ff" />
           <stop offset="1" stopColor="#96a8eb" />
         </linearGradient>
-        <linearGradient id="leaf" x2=".3" y2="1">
+        <linearGradient id={uid + 'leaf'} x2=".3" y2="1">
           <stop stopColor="#d6ff9f" />
           <stop offset="1" stopColor="#39e9ae" />
         </linearGradient>
-        <linearGradient id="screen" x2=".6" y2="1">
+        <linearGradient id={uid + 'screen'} x2=".6" y2="1">
           <stop stopColor="#283d72" />
           <stop offset="1" stopColor="#0b152e" />
         </linearGradient>
@@ -36,7 +39,10 @@ export function Avatar({
       <ellipse cx="120" cy="180" rx="58" ry="12" fill="#302976" />
       <g stroke="#15234a" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
         <path d="M121 60Q123 33 113 26" stroke="#71f6b5" strokeWidth="6" fill="none" />
-        <path d="M120 35Q93 45 82 12Q116 6 120 35M122 37Q122 6 161 6Q157 39 122 37" fill="url(#leaf)" />
+        <path
+          d="M120 35Q93 45 82 12Q116 6 120 35M122 37Q122 6 161 6Q157 39 122 37"
+          fill={'url(#' + uid + 'leaf)'}
+        />
         {done && (
           <g transform="translate(151 19)">
             {[0, 72, 144, 216, 288].map((a) => (
@@ -53,7 +59,7 @@ export function Avatar({
             <circle r="7" fill="#ffe292" stroke="none" />
           </g>
         )}
-        <g fill="url(#shell)">
+        <g fill={'url(#' + uid + 'shell)'}>
           <rect x="81" y="148" width="31" height="37" rx="13" />
           <rect x="128" y="148" width="31" height="37" rx="13" />
           <rect x="77" y="110" width="86" height="59" rx="24" />
@@ -62,9 +68,9 @@ export function Avatar({
           <rect x="51" y="43" width="138" height="88" rx="38" />
         </g>
         <path fill="#ffac48" d="M77 122Q113 134 162 122L161 139Q118 155 77 137L56 143L44 130L76 124Z" />
-        <rect x="64" y="60" width="112" height="56" rx="26" fill="url(#screen)" />
+        <rect x="64" y="60" width="112" height="56" rx="26" fill={'url(#' + uid + 'screen)'} />
         <path d="M77 81Q83 67 98 68" stroke="#556f9c" fill="none" />
-        <g fill="#88ffe1" stroke="none">
+        <g className="eyes" fill="#88ffe1" stroke="none">
           <rect x="91" y="78" width="10" height="19" rx="5" />
           <rect x="139" y="78" width="10" height="19" rx="5" />
         </g>

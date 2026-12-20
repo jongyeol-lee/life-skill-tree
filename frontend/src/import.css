@@ -7,8 +7,8 @@
   align-self: flex-start;
 }
 .suggested {
-  border-color: #9181fb;
-  background: linear-gradient(135deg, #fff 30%, #eeecff);
+  border-color: #268b79;
+  background: linear-gradient(135deg, #fff 30%, #e3faf0);
 }
 .upload,
 .register {
@@ -18,8 +18,8 @@
 .drop {
   align-items: center;
   text-align: center;
-  border: 2px dashed #beb9f7;
-  background: #f7f7ff;
+  border: 2px dashed #89c8bd;
+  background: #f6faf9;
   padding: 34px 16px;
   border-radius: 18px;
 }
@@ -60,10 +60,10 @@
 }
 .facts div {
   padding: 7px 12px;
-  background: #f1efff;
+  background: #ebf4f5;
   border-radius: 10px;
   font-size: 14px;
-  color: #483d9d;
+  color: #116c62;
 }
 .sources[open] {
   max-height: 420px;

@@ -1,10 +1,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright-core'
-import { createServer } from 'vite'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
-import { boot, stop } from './local-server.mjs'
+import { boot, stop, web, url } from './local-server.mjs'
 
 const phase = process.argv[2]
 assert(['before', 'after'].includes(phase))
@@ -14,7 +13,6 @@ const output = captureDocs ? dir : '../.tools/registration'
 const shots = (captureDocs ? '../docs/screenshots/part3-plus/' : output + '/') + phase
 mkdirSync(shots, { recursive: true })
 const cases = JSON.parse(readFileSync(dir + '/test_case_manifest.json'))
-const url = 'http://127.0.0.1:5173'
 const results = []
 let browser, vite, page, capture, row
 const button = (name) => page.getByRole('button', { name, exact: true }).first()
@@ -92,6 +90,7 @@ async function growth() {
   await field('context').fill(
     'pytest로 빈 목록 검증과 검색 조건 검증을 별도의 두 가지 활동으로 비교하고 싶습니다. 로컬 무료 환경입니다. 파일 경로와 함수명, URL 추정 없이 검사 절차를 한국어로 설명하세요.',
   )
+  await field('consent').check()
   await click('AI 성장 활동 추천')
   await shot('09-growth')
   const w = await state()
@@ -101,7 +100,7 @@ async function growth() {
 }
 async function invalid() {
   await click('프로젝트')
-  await click('프로젝트 등록')
+  await click('프로젝트 추가')
   await click('AI 자동 등록')
   await page.setViewportSize({ width: 390, height: 844 })
   const picker = page.locator('input[type=file]')
@@ -151,7 +150,7 @@ async function offline() {
   capture = true
   page = await browser.newPage({ viewport: { width: 1440, height: 960 } })
   await page.goto(url)
-  await click('첫 프로젝트 등록')
+  await click('내 프로젝트 등록')
   await click('AI 자동 등록')
   await page.locator('input[type=file]').setInputFiles('../.tools/books.zip')
   await field('consent').check()
@@ -204,11 +203,11 @@ async function run(c) {
     captureMs: 0,
   }
   await page.goto(url)
-  await button('첫 프로젝트 등록').waitFor()
+  await button('내 프로젝트 등록').waitFor()
   await shot('01-home')
   row.captureMs = 0
   const start = performance.now()
-  await click('첫 프로젝트 등록')
+  await click('내 프로젝트 등록')
   if (phase === 'before') await manual(c)
   else await automatic(c)
   await click('저장하고 경험 검토')
@@ -250,12 +249,12 @@ async function run(c) {
   assert(w.records.some((r) => r.personal))
   assert(!w.records.some((r) => r.personal && r.claim.actor !== 'self'))
   await shot('07-confirm')
-  await click('스킬 트리 보기')
-  await page.locator('.branch button').first().click()
+  await click('성장 지도 보기')
+  await page.locator('.spot.single, .spot.high').first().click()
   await shot('08-tree')
   if (phase === 'after' && capture) await growth()
   await page.reload()
-  await button('스킬 트리 탐색').waitFor()
+  await button('성장 계획').waitFor()
   w = await state()
   assert(w.skills.length && w.projects[0].title === c.title)
   row.calls = w.calls
@@ -273,7 +272,7 @@ for case in json.load(open('../docs/evidence/part3-plus/test_case_manifest.json'
         for path,body in case['files'].items(): z.writestr(path,body)`,
   ])
   await boot()
-  vite = await createServer()
+  vite = await web()
   await vite.listen()
   browser = await chromium.launch({ channel: 'chrome', headless: true })
   for (const c of cases) await run(c)

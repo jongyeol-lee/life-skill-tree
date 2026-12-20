@@ -1,0 +1,899 @@
+header .logo {
+  color: white;
+}
+.logo span {
+  background: linear-gradient(145deg, #a0ffdf, #61e4c6);
+  color: #143142;
+}
+nav {
+  align-self: stretch;
+  align-items: stretch;
+}
+nav button {
+  color: #c7d3ed;
+  padding: 0 9px;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+}
+header nav button[aria-current] {
+  background: transparent;
+  color: #9affd8;
+  border-color: currentColor;
+}
+header button:hover:not(:disabled) {
+  color: white;
+  background: #ffffff17;
+}
+.tourbtn {
+  background: #ffffff09;
+  border: 1px solid #cdd4ff4f;
+  border-radius: 40px;
+  min-height: 38px;
+  padding: 6px 16px;
+}
+.tourbtn svg {
+  color: #9affd8;
+}
+.pathnav {
+  padding-bottom: 19px;
+  margin-bottom: 30px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--brand);
+}
+.work {
+  max-width: 1060px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 35px;
+  align-items: start;
+}
+.work article,
+.guide,
+.stack > *,
+.line > *,
+.actions > *,
+.simulation > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.work h1 {
+  font-size: clamp(25px, 2.6vw, 34px);
+}
+.guide .panel:first-child {
+  background: linear-gradient(160deg, #e4faf3, #fff);
+  color: var(--brand);
+}
+.guide p {
+  font-size: 14px;
+  margin-top: 8px;
+}
+.guide .avatar {
+  display: block;
+  width: 120px;
+  margin: 0 auto 18px;
+}
+.guide .line {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 14px;
+}
+.avatar {
+  width: 100px;
+  filter: drop-shadow(0 7px 9px #17185224);
+  animation: breathe 4s ease-in-out infinite;
+  flex: none;
+}
+.avatar .eyes {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: blink 5s linear infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes blink {
+  0%,
+  90%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  92% {
+    transform: scaleY(0.06);
+  }
+}
+.mapPage {
+  padding-bottom: 35px;
+}
+.stage {
+  position: relative;
+  isolation: isolate;
+  padding: 35px 0 60px;
+}
+.joint {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 354px;
+  gap: 4%;
+}
+.atlas {
+  display: flex;
+  flex-direction: column;
+  color: white;
+  min-width: 0;
+  padding: 5px 0 8px;
+}
+.sky,
+.atlas::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+.atlas::before {
+  content: '';
+  z-index: -1;
+  background:
+    radial-gradient(#fff9 0.65px, transparent 1.1px) 23px 17px/119px 95px,
+    linear-gradient(#10193599, #161d4929 54%, #1019376b);
+}
+.atlas select {
+  max-width: 52%;
+  width: auto;
+  border-color: #84ebcf55;
+  color: #bcffe6;
+  background: #102441a8;
+  padding: 6px;
+  font-size: 13px;
+}
+.atlas select + select {
+  max-width: 42%;
+}
+.atlas option {
+  background: #101935;
+}
+.atlas h1 {
+  font-size: 40px;
+  letter-spacing: -0.065em;
+  margin: 15px 0 5px;
+}
+.atlas p {
+  color: #d9e2ff;
+}
+.welcome {
+  flex: 1;
+  min-height: 250px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  text-align: center;
+}
+.welcome .avatar {
+  width: 178px;
+}
+.welcome strong {
+  border-radius: 20px;
+  background: #101935cc;
+  padding: 7px 20px;
+  color: #9affd8;
+}
+.constellation {
+  position: relative;
+  min-height: 282px;
+  flex: 1;
+  margin: 0 0 33px;
+}
+.edges {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.edges path {
+  stroke: #9affdd;
+  fill: none;
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 6px #69fbdc);
+  vector-effect: non-scaling-stroke;
+}
+.edges .linkTo {
+  stroke: #ffdd8b;
+  stroke-dasharray: 5 7;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px #f9da80);
+  animation: dash 3.5s linear infinite;
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+.edges .later {
+  stroke: #d5c6ff;
+  stroke-dasharray: 4 6;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 3px #dac1ff);
+}
+.spot,
+.spot:hover:not(:disabled) {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  color: #fbffff;
+  --glow: #a1ffe0;
+  background: transparent;
+  padding: 0;
+}
+.origin {
+  left: 10%;
+  top: 55%;
+}
+.high {
+  left: 35%;
+  top: 22%;
+}
+.low {
+  left: 35%;
+  top: 79%;
+}
+.single {
+  left: 35%;
+  top: 50%;
+}
+.next {
+  left: 63%;
+  top: 51%;
+}
+.end {
+  left: 90%;
+  top: 21%;
+}
+.disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid var(--glow);
+  color: var(--glow);
+  background: linear-gradient(135deg, #286274, #102849);
+  box-shadow:
+    0 0 0 6px #9effee16,
+    0 0 28px #7dffee63;
+  transition: scale 0.25s;
+}
+.spot:hover .disc {
+  scale: 1.08;
+}
+.disc > svg:not(.avatar) {
+  width: 26px;
+  height: 26px;
+}
+.disc u {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  background: var(--glow);
+  color: #102b47;
+  border: 2px solid #163457;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.disc u svg:not(.avatar) {
+  stroke-width: 3;
+  width: 12px;
+  height: 12px;
+}
+.caption {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(100% + 9px);
+  background: #101836ed;
+  color: #f6fcff;
+  font-size: 14px;
+  padding: 3px 9px;
+  border-radius: 10px;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px #101f3530;
+  max-width: clamp(68px, 11vw, 140px);
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.boundary {
+  --glow: #ffe18e;
+}
+.spot.boundary {
+  --glow: #ffe18e;
+}
+.boundary .disc {
+  width: 72px;
+  height: 72px;
+  color: #3e2d37;
+  background: linear-gradient(160deg, #fff3b0, #ffbd60);
+  border-color: #fff6c2;
+  box-shadow:
+    0 0 0 7px #fed4852c,
+    0 0 32px #ffc46087;
+}
+.spot.future {
+  --glow: #dac9ff;
+}
+.future .disc {
+  border-style: dashed;
+  background: #38366e;
+  box-shadow:
+    0 0 0 6px #c7bcff15,
+    0 0 24px #a398e366;
+}
+.marker {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  background: var(--glow);
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 800;
+  border-radius: 7px;
+  color: #4c362b;
+  white-space: nowrap;
+}
+.marker:after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 5px);
+  border: 5px solid transparent;
+  border-top-color: var(--glow);
+}
+.spot[aria-pressed='true'] .disc:before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border: 1.5px solid var(--glow);
+  border-radius: 50%;
+  animation: waveout 2.7s ease-in-out infinite;
+}
+.spot[aria-pressed='true'] .caption {
+  color: var(--glow);
+}
+@keyframes waveout {
+  0%,
+  100% {
+    scale: 0.96;
+    opacity: 0.9;
+  }
+  50% {
+    scale: 1.1;
+    opacity: 0.38;
+  }
+}
+.legend,
+.legend span,
+.by,
+.dial,
+.extras,
+.tabs {
+  display: flex;
+  align-items: center;
+}
+.legend {
+  gap: 20px;
+  color: #e3e7ff;
+  font-size: 12px;
+  font-weight: 500;
+  flex-wrap: wrap;
+}
+.legend span {
+  gap: 6px;
+}
+.legend span:before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #94ffdd;
+}
+.legend span:nth-child(2):before {
+  background: #ffda83;
+}
+.legend span:nth-child(3):before {
+  background: #d6c6fc;
+}
+.coachCard {
+  border-radius: 24px;
+  box-shadow: 0 15px 40px #0c133334;
+  border: 1px solid #ffffffed;
+  background: linear-gradient(155deg, #e4fbf1, #fff 40%);
+  padding: 24px 23px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 462px;
+  min-width: 0;
+  font-size: 14px;
+  scroll-margin: 15px;
+}
+.by {
+  gap: 5px;
+  justify-content: space-between;
+}
+.by strong,
+.trailcards b {
+  color: var(--brand);
+  font-size: 13px;
+}
+.by h2 {
+  margin-top: 7px;
+  line-height: 1.4;
+}
+.talk {
+  background: #e4f5ef;
+  color: #164d43;
+  line-height: 1.7;
+  font-size: 14px;
+  border-radius: 16px 3px 16px 16px;
+  padding: 14px 15px;
+  position: relative;
+}
+.talk:before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  right: 26px;
+  border: 8px solid transparent;
+  border-bottom-color: #e4f5ef;
+}
+.coachCard > button:first-of-type {
+  margin-top: auto;
+}
+.dial {
+  gap: 7px;
+}
+.dial button,
+.option {
+  flex: 1;
+  padding: 8px 5px;
+  background: #fff;
+  color: inherit;
+  border: 1px solid var(--line);
+}
+.dial button[aria-pressed='true'],
+.option[aria-pressed='true'],
+.library button[aria-pressed='true'],
+.dial button:hover:not(:disabled),
+.option:hover:not(:disabled) {
+  background: #e0f7ed;
+  color: #086150;
+  border-color: #13816e;
+}
+.trail {
+  position: relative;
+  margin-top: -28px;
+  border: 1px solid #e3e7f2;
+  background: white;
+  border-radius: 21px;
+  box-shadow: 0 9px 28px #1116370a;
+  padding: 0 29px 17px;
+}
+.tabs {
+  border-bottom: 1px solid var(--line);
+  gap: 23px;
+  justify-content: start;
+}
+.tabs button {
+  padding: 17px 0;
+  color: var(--muted);
+  font-size: 15px;
+  border-radius: 0;
+}
+.tabs button:last-child {
+  margin-left: auto;
+  font-size: 13px;
+}
+.tabs button[aria-pressed='true'] {
+  color: var(--brand);
+  box-shadow: inset 0 -3px var(--brand);
+}
+.trailcards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 23px 0;
+}
+.trailcards > div + div {
+  padding: 0 22px;
+  border-left: 1px solid var(--line);
+}
+.trailcards > div:first-child {
+  padding-right: 22px;
+}
+.trailcards h3 {
+  font-size: 17px;
+  margin: 8px 0 5px;
+}
+.trailcards p,
+.trail > p {
+  font-size: 14px;
+}
+.trailcards > div:nth-child(2) b {
+  color: #965611;
+}
+.trailcards > div:nth-child(3) b {
+  color: #6556c3;
+}
+.trail > .stack {
+  padding: 20px 0;
+}
+.trail details {
+  padding: 10px 14px;
+}
+.extras {
+  justify-content: center;
+  margin: 14px auto;
+}
+.tour {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  border: none;
+  background: #f3f6fb;
+  padding: 0;
+  color: inherit;
+}
+body:has(.tour[open]) {
+  overflow: hidden;
+}
+.tourHead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #101935;
+  padding: 10px 4%;
+  color: white;
+}
+.tourHead button {
+  color: #9affd8;
+}
+.tourHead button:hover:not(:disabled) {
+  background: #ffffff18;
+}
+@media (max-width: 1020px) {
+  .work {
+    grid-template-columns: minmax(0, 1fr) 255px;
+    gap: 18px;
+  }
+  .joint {
+    grid-template-columns: minmax(0, 1fr) 324px;
+    gap: 3%;
+  }
+  .coachCard {
+    padding: 20px;
+  }
+  .atlas h1 {
+    font-size: 35px;
+  }
+  .disc {
+    width: 49px;
+    height: 49px;
+  }
+  .boundary .disc {
+    width: 59px;
+    height: 59px;
+  }
+  .caption {
+    font-size: 12px;
+  }
+  .atlas p {
+    font-size: 14px;
+  }
+  .logo {
+    font-size: 18px;
+  }
+  nav button {
+    font-size: 13px;
+  }
+  nav {
+    gap: 8px;
+  }
+}
+@media (max-width: 859px) {
+  .shell {
+    width: 92%;
+  }
+  .joint {
+    display: block;
+  }
+  .atlas {
+    position: relative;
+    isolation: isolate;
+    padding: 0 0 17px;
+  }
+  .sky,
+  .atlas::before {
+    width: 100vw;
+    left: 50%;
+    transform: translateX(-50%);
+    height: calc(100% + 58px);
+    top: -22px;
+  }
+  .stage {
+    padding: 22px 0 0;
+    overflow: clip;
+  }
+  .constellation {
+    min-height: 220px;
+    height: 220px;
+    margin-bottom: 30px;
+  }
+  .legend {
+    justify-content: center;
+  }
+  .coachCard {
+    position: relative;
+    min-height: unset;
+    border-radius: 20px;
+    padding: 18px;
+    gap: 10px;
+    box-shadow: 0 6px 14px #11163a0c;
+  }
+  .by .avatar {
+    width: 79px;
+  }
+  .by h2 {
+    font-size: 20px;
+  }
+  .trail {
+    margin-top: 17px;
+  }
+  .atlas h1 {
+    font-size: 30px;
+    margin: 9px 0 4px;
+  }
+  .atlas p {
+    font-size: 13px;
+  }
+  .work {
+    display: flex;
+    flex-direction: column;
+  }
+  .work > * {
+    width: 100%;
+  }
+  .guide {
+    display: contents;
+  }
+  .guide .panel:first-child {
+    order: -1;
+    width: 100%;
+    padding: 12px 17px;
+  }
+  .guide .avatar {
+    float: left;
+    width: 68px;
+    margin: 0 12px 0 0;
+  }
+  .guide p {
+    margin: 2px 0;
+  }
+}
+@media (max-width: 680px) {
+  header .shell {
+    padding: 8px 0 0;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  header .logo span {
+    width: 32px;
+    height: 32px;
+  }
+  header nav {
+    order: 3;
+    width: 100%;
+    gap: 0;
+  }
+  nav button {
+    flex: 1;
+    padding: 8px 1px;
+    gap: 5px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .tourbtn {
+    font-size: 13px;
+    padding: 4px 10px;
+    min-height: 34px;
+  }
+  nav button svg:not(.avatar),
+  .tourbtn svg:not(.avatar) {
+    width: 16px;
+  }
+  .atlas h1 {
+    font-size: 26px;
+  }
+  .atlas .actions {
+    gap: 7px;
+  }
+  .atlas select {
+    font-size: 12px;
+  }
+  .constellation {
+    min-height: 194px;
+    height: 194px;
+    margin-bottom: 26px;
+  }
+  .disc {
+    width: 41px;
+    height: 41px;
+  }
+  .disc > svg:not(.avatar) {
+    width: 19px;
+  }
+  .disc u {
+    width: 16px;
+    height: 16px;
+  }
+  .caption {
+    font-size: 11px;
+    padding: 2px 5px;
+    top: calc(100% + 6px);
+    max-width: 22vw;
+  }
+  .origin .caption,
+  .end .caption {
+    max-width: 20vw;
+  }
+  .boundary .disc {
+    width: 49px;
+    height: 49px;
+  }
+  .marker {
+    font-size: 10px;
+    padding: 1px 6px;
+    bottom: calc(100% + 11px);
+  }
+  .legend {
+    gap: 10px;
+    font-size: 11px;
+  }
+  .legend span {
+    gap: 4px;
+  }
+  .legend span:before {
+    width: 7px;
+    height: 7px;
+  }
+  .talk {
+    padding: 10px 13px;
+    font-size: 13px;
+  }
+  .trail {
+    padding: 0 15px 12px;
+  }
+  .tabs {
+    gap: 13px;
+  }
+  .tabs button {
+    font-size: 13px;
+    min-height: 40px;
+    padding: 13px 0;
+  }
+  .tabs button span {
+    display: none;
+  }
+  .trailcards {
+    grid-template-columns: 1fr;
+    padding: 0;
+  }
+  .trailcards > div,
+  .trailcards > div + div {
+    padding: 16px 0;
+    border-left: 0;
+  }
+  .trailcards > div + div {
+    border-top: 1px solid var(--line);
+  }
+  .trailcards h3 {
+    font-size: 16px;
+    margin: 4px 0 3px;
+  }
+  .trailcards p {
+    font-size: 13px;
+  }
+  .extras {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .extras .link {
+    font-size: 12px;
+  }
+  .tourHead {
+    font-size: 13px;
+    justify-content: center;
+    gap: 0;
+    padding: 6px;
+  }
+  .pathnav {
+    font-size: 12px;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+  }
+  .pathnav button {
+    font-size: 12px;
+  }
+}
+.journey {
+  --glow: #9affd8;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 0 4%;
+  flex: 1;
+  min-height: 240px;
+}
+.journey li {
+  display: grid;
+  justify-items: center;
+  font-size: 14px;
+  font-weight: bold;
+  gap: 14px;
+  text-shadow: 0 1px 4px #060e29;
+}
+.journey:before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 18px);
+  left: 7%;
+  right: 7%;
+  border-top: 2px dashed #ffda8f;
+  filter: drop-shadow(0 0 5px #ffca78);
+  z-index: -1;
+}
+.journey .future {
+  --glow: #d5c6ff;
+}
+.tourHead {
+  gap: 10px;
+}
+.tourHead .actions {
+  gap: 12px;
+}
+.tourHead button {
+  padding: 6px;
+}
+@media (max-width: 859px) {
+  .guide .panel {
+    width: 100%;
+  }
+  .journey {
+    min-height: 183px;
+  }
+}
+@media (max-width: 680px) {
+  .journey {
+    margin: 0;
+  }
+  .journey li {
+    font-size: 12px;
+  }
+  .tourHead {
+    flex-direction: column;
+    gap: 0;
+  }
+  .tourHead .actions {
+    gap: 16px;
+  }
+}

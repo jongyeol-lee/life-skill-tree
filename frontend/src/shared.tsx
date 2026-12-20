@@ -24,13 +24,15 @@ export const kinds = {
   conflict: '모순',
 }
 export const actors = { self: '본인', team: '팀', other: '타인', unknown: '주체 미확인' }
-export const pages = ['성장 홈', '프로젝트', '스킬 트리', '성장 계획', '활동 기록'] as const
+export const pages = ['성장 지도', '프로젝트', '활동 기록'] as const
 export type Page =
-  (typeof pages)[number] | '프로젝트 등록' | '프로젝트 수정' | '경험 검토' | '새 성장 목표'
+  (typeof pages)[number] | '성장 계획' | '프로젝트 등록' | '프로젝트 수정' | '경험 검토' | '새 성장 목표'
 export type Screen = {
   w: Workspace
   id: string
-  go: (page: Page, id?: string) => void
+  minutes?: number
+  tutorial: () => void
+  go: (page: Page, id?: string, minutes?: number) => void
   run: (label: string, work: () => Promise<void>) => Promise<void>
 }
 export const title = (w: Workspace, pid: string) => w.projects.find((p) => p.id === pid)?.title
